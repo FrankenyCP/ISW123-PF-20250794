@@ -1,4 +1,6 @@
-﻿namespace CapaPresentacion;
+﻿using CapaNegocios;
+
+namespace CapaPresentacion;
 
 internal static class Program
 {
@@ -21,6 +23,9 @@ internal static class Program
                 return;
         }
 
-        Application.Run(new Form1());   // por ahora Form1; después será la pantalla principal
+        // Por ahora Form1; después será la pantalla principal. El título muestra quién entró y su rol.
+        Form1 principal = new Form1();
+        principal.Text = $"Cafetería Universitaria — {Sesion.NombreCompleto} ({Sesion.Rol})";
+        Application.Run(principal);
     }
 }

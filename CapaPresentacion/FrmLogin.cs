@@ -1,11 +1,16 @@
-﻿namespace CapaPresentacion;
+﻿using CapaNegocios;
 
-// TODO: Arquitectura en capas - Formulario de CapaPresentacion; solo muestra y recoge datos, no valida contra la base
+namespace CapaPresentacion;
+
+// TODO: Formulario de CapaPresentacion; solo muestra y recoge datos, no valida contra la base
 // TODO: Login - Ventana donde el cajero o el administrador escribe su usuario y contraseña
 public partial class FrmLogin : Form
 {
     // Panel del campo que tiene un error, para pintarle el borde rojo
     private Panel? panelConError = null;
+
+    // Las reglas del login están en CapaNegocios, no en el formulario
+    private readonly GestorLogin gestorLogin = new GestorLogin();
 
     public FrmLogin()
     {
@@ -13,7 +18,9 @@ public partial class FrmLogin : Form
         ssEstado.Renderer = new RenderizadorPlano();
     }
 
-    private void btnIniciar_Click(object? sender, EventArgs e)
+    // TODO: Llamadas asíncronas - async: mientras se consulta la base de datos, la ventana no se congela
+    // TODO: Captura de error (try-catch) - Si la base no responde, se avisa con un mensaje y el programa no se cierra
+    private async void btnIniciar_Click(object? sender, EventArgs e)
     {
         LimpiarError();
 
@@ -29,8 +36,34 @@ public partial class FrmLogin : Form
             return;
         }
 
-        // TODO: Login - Aquí se validará contra la base de datos con GestorLogin (CapaNegocios) en el siguiente paso
-        DialogResult = DialogResult.OK;
+        btnIniciar.Enabled = false;
+        btnCancelar.Enabled = false;
+        Cursor = Cursors.WaitCursor;
+
+        try
+        {
+            ResultadoLogin resultado = await gestorLogin.IniciarSesionAsync(txtUsuario.Text, txtContrasena.Text);
+
+            if (resultado.Exito)
+            {
+                DialogResult = DialogResult.OK;   // cierra el login y el programa sigue
+                return;
+            }
+
+            txtContrasena.Clear();
+            MostrarError(resultado.Mensaje, pnlContrasena, txtContrasena);
+        }
+        catch (ErrorConexionException ex)
+        {
+            MessageBox.Show(this, ex.Message + "\n\nRevise que SQL Server esté encendido e intente de nuevo.",
+                "Error de conexión", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            btnIniciar.Enabled = true;
+            btnCancelar.Enabled = true;
+            Cursor = Cursors.Default;
+        }
     }
 
     private void MostrarError(string mensaje, Panel panel, TextBox campo)
