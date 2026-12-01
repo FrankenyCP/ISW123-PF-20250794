@@ -1,17 +1,26 @@
-namespace CapaPresentacion
+﻿namespace CapaPresentacion;
+
+internal static class Program
 {
-    internal static class Program
+    [STAThread]
+    static void Main()
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
-        [STAThread]
-        static void Main()
+        ApplicationConfiguration.Initialize();
+
+        // Primero la pantalla de carga. Si el usuario cancela, el programa termina en orden.
+        using (frmCarga carga = new frmCarga())
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
-            ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+            if (carga.ShowDialog() != DialogResult.OK)
+                return;
         }
+
+        // Después el inicio de sesión. Si el usuario cancela, el programa termina en orden.
+        using (FrmLogin login = new FrmLogin())
+        {
+            if (login.ShowDialog() != DialogResult.OK)
+                return;
+        }
+
+        Application.Run(new Form1());   // por ahora Form1; después será la pantalla principal
     }
 }
