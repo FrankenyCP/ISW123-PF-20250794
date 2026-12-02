@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmPrincipal));
             pnlMenu = new Panel();
             btnCierre = new Button();
             btnUsuarios = new Button();
@@ -77,6 +78,7 @@
             pnlMenu.Name = "pnlMenu";
             pnlMenu.Size = new Size(260, 830);
             pnlMenu.TabIndex = 1;
+
             // 
             // btnCierre
             // 
@@ -91,7 +93,7 @@
             btnCierre.Location = new Point(0, 340);
             btnCierre.Name = "btnCierre";
             btnCierre.Padding = new Padding(20, 0, 0, 0);
-            btnCierre.Size = new Size(260, 50);
+            btnCierre.Size = new Size(260, 70);
             btnCierre.TabIndex = 5;
             btnCierre.Text = "Cierre del día";
             btnCierre.TextAlign = ContentAlignment.MiddleLeft;
@@ -193,18 +195,19 @@
             // 
             lblMarca.Font = new Font("Segoe UI Semibold", 11F);
             lblMarca.ForeColor = Color.FromArgb(244, 242, 237);
-            lblMarca.Location = new Point(92, 26);
+            lblMarca.Location = new Point(132, 34);
             lblMarca.Name = "lblMarca";
-            lblMarca.Size = new Size(160, 64);
+            lblMarca.Size = new Size(125, 64);
             lblMarca.TabIndex = 1;
             lblMarca.Text = "Cafetería\r\nUniversitaria";
             lblMarca.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // picLogo
             // 
-            picLogo.Location = new Point(20, 26);
+            picLogo.Image = (Image)resources.GetObject("picLogo.Image");
+            picLogo.Location = new Point(12, 12);
             picLogo.Name = "picLogo";
-            picLogo.Size = new Size(64, 64);
+            picLogo.Size = new Size(109, 122);
             picLogo.SizeMode = PictureBoxSizeMode.Zoom;
             picLogo.TabIndex = 0;
             picLogo.TabStop = false;
@@ -313,7 +316,7 @@
             lblSeccion.ForeColor = Color.FromArgb(30, 28, 26);
             lblSeccion.Location = new Point(24, 16);
             lblSeccion.Name = "lblSeccion";
-            lblSeccion.Size = new Size(66, 35);
+            lblSeccion.Size = new Size(64, 35);
             lblSeccion.TabIndex = 0;
             lblSeccion.Text = "Caja";
             // 
@@ -353,7 +356,7 @@
             tslConexion.BorderStyle = Border3DStyle.Etched;
             tslConexion.ForeColor = Color.FromArgb(61, 122, 82);
             tslConexion.Name = "tslConexion";
-            tslConexion.Size = new Size(900, 24);
+            tslConexion.Size = new Size(1006, 24);
             tslConexion.Spring = true;
             tslConexion.Text = "SQL Server: Conectado";
             tslConexion.TextAlign = ContentAlignment.MiddleLeft;
@@ -363,7 +366,7 @@
             tslReloj.Font = new Font("Consolas", 9.75F);
             tslReloj.ForeColor = Color.FromArgb(30, 28, 26);
             tslReloj.Name = "tslReloj";
-            tslReloj.Size = new Size(180, 24);
+            tslReloj.Size = new Size(162, 24);
             tslReloj.Text = "00/00/0000  00:00";
             // 
             // tmrReloj
@@ -427,5 +430,6 @@
         private ToolStripStatusLabel tslConexion;
         private ToolStripStatusLabel tslReloj;
         private System.Windows.Forms.Timer tmrReloj;
+        
     }
 }

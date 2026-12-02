@@ -23,9 +23,7 @@ internal static class Program
                 return;
         }
 
-        // Por ahora Form1; después será la pantalla principal. El título muestra quién entró y su rol.
-        Form1 principal = new Form1();
-        principal.Text = $"Cafetería Universitaria — {Sesion.NombreCompleto} ({Sesion.Rol})";
-        Application.Run(principal);
+        // Después del login se abre la pantalla principal
+        Application.Run(new FrmPrincipal());
     }
 }
