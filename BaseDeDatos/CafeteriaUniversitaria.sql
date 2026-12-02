@@ -12,9 +12,10 @@
    Algunas columnas guardan un número en vez de un texto.
    Esto es lo que significa cada número (en C# serán enums):
      USUARIO.rol           1 = Administrador, 2 = Cajero
-     PRODUCTO.categoria    1 = Desayuno, 2 = Almuerzo, 3 = Bebida, 4 = Merienda, 5 = Postre
+     PRODUCTO.categoria    1 = Desayuno, 2 = Almuerzo, 3 = Bebida, 4 = Merienda, 5 = Postre, 6 = Combo
      PRODUCTO.tipo         1 = Comida preparada (se cuenta por porciones del día)
                            2 = Producto empacado (se cuenta por unidades)
+                           3 = Combo (lo arma el administrador; usa las porciones de sus productos)
      PEDIDO.tipo_cliente   1 = Estudiante, 2 = Docente o empleado, 3 = Visitante
      PEDIDO.estado         1 = Abierto, 2 = Pagado, 3 = Entregado, 4 = Cancelado
    ===================================================================== */
@@ -69,8 +70,8 @@ GO
 CREATE TABLE PRODUCTO (
     id_producto  INT IDENTITY(1,1) NOT NULL,         -- número de cada producto; se pone solo
     nombre       NVARCHAR(60)      NOT NULL,         -- nombre que ve el cajero
-    categoria    TINYINT           NOT NULL,         -- 1 Desayuno, 2 Almuerzo, 3 Bebida, 4 Merienda, 5 Postre
-    tipo         TINYINT           NOT NULL,         -- 1 = se cocina, 2 = viene empacado
+    categoria    TINYINT           NOT NULL,         -- 1 Desayuno, 2 Almuerzo, 3 Bebida, 4 Merienda, 5 Postre, 6 Combo
+    tipo         TINYINT           NOT NULL,         -- 1 = se cocina, 2 = viene empacado, 3 = combo
     precio       DECIMAL(8,2)      NOT NULL,         -- precio en pesos; DECIMAL porque el dinero debe ser exacto
     disponible   INT               NOT NULL          -- cuántas porciones o unidades quedan
         CONSTRAINT DF_PRODUCTO_disponible DEFAULT 0,
@@ -81,6 +82,27 @@ CREATE TABLE PRODUCTO (
     CONSTRAINT UQ_PRODUCTO_nombre UNIQUE (nombre),                     -- no hay dos productos con el mismo nombre
     CONSTRAINT CK_PRODUCTO_precio CHECK (precio > 0),                  -- un producto no puede costar cero ni menos
     CONSTRAINT CK_PRODUCTO_disponible CHECK (disponible >= 0)          -- lo disponible nunca baja de cero
+);
+GO
+
+
+/* ---------------------------------------------------------------------
+   4.1 COMBO_DETALLE — qué productos lleva cada combo
+       El combo también es una fila de PRODUCTO (tipo 3, categoría 6) con
+       su propio precio. Aquí se dice qué productos lo forman y cuántos.
+   --------------------------------------------------------------------- */
+CREATE TABLE COMBO_DETALLE (
+    id_combo     INT  NOT NULL,     -- el combo (un producto de tipo 3)
+    id_producto  INT  NOT NULL,     -- un producto que va dentro del combo
+    cantidad     INT  NOT NULL,     -- cuántos de ese producto lleva
+
+    CONSTRAINT PK_COMBO_DETALLE PRIMARY KEY (id_combo, id_producto),    -- un producto no se repite dentro del mismo combo
+    CONSTRAINT FK_COMBO_DETALLE_COMBO FOREIGN KEY (id_combo)
+        REFERENCES PRODUCTO(id_producto),                               -- el combo tiene que existir
+    CONSTRAINT FK_COMBO_DETALLE_PRODUCTO FOREIGN KEY (id_producto)
+        REFERENCES PRODUCTO(id_producto),                               -- el producto tiene que existir
+    CONSTRAINT CK_COMBO_DETALLE_cantidad CHECK (cantidad > 0),          -- lleva por lo menos uno
+    CONSTRAINT CK_COMBO_DETALLE_distinto CHECK (id_combo <> id_producto) -- un combo no se lleva a sí mismo
 );
 GO
 
@@ -99,7 +121,7 @@ CREATE TABLE ventas.PEDIDO (
     carnet              VARCHAR(20)       NULL,      -- carnet del estudiante; vacío si no es estudiante
     estado              TINYINT           NOT NULL,  -- 2 Pagado, 3 Entregado, 4 Cancelado
     subtotal            DECIMAL(10,2)     NOT NULL,  -- suma de los productos, antes del descuento
-    descuento           DECIMAL(10,2)     NOT NULL   -- descuento del combo + descuento del cliente
+    descuento           DECIMAL(10,2)     NOT NULL   -- descuento del cliente: 10 % estudiante, 5 % docente o empleado
         CONSTRAINT DF_PEDIDO_descuento DEFAULT 0,
     total               AS (subtotal - descuento),   -- columna calculada: SQL Server la saca sola, no se escribe
     monto_recibido      DECIMAL(10,2)     NULL,      -- el dinero que entregó el cliente; vacío si se canceló
@@ -187,3 +209,22 @@ VALUES
     (N'Galletas surtidas (paquete)',            4, 2,  40.00, 50),
     (N'Flan de vainilla',                       5, 1,  90.00,  3);
 GO
+
+-- Tres combos de ejemplo. Primero se crean como productos (tipo 3, categoría 6)
+-- con disponible en 0, porque el combo no tiene porciones propias: usa las
+-- de sus productos. Como la base se crea desde cero, quedan con los números 12, 13 y 14.
+INSERT INTO PRODUCTO (nombre, categoria, tipo, precio, disponible)
+VALUES
+    (N'Combo desayuno',  6, 3, 270.00, 0),     -- 12
+    (N'Combo almuerzo',  6, 3, 300.00, 0),     -- 13
+    (N'Combo merienda',  6, 3, 135.00, 0);     -- 14
+GO
+
+-- Qué lleva cada combo (entre paréntesis, lo que costaría por separado)
+INSERT INTO COMBO_DETALLE (id_combo, id_producto, cantidad)
+VALUES
+    (12, 1, 1), (12, 6, 1),     -- mangú + jugo de chinola        (RD$ 300 → ahorra 30)
+    (13, 3, 1), (13, 7, 1),     -- pollo guisado + refresco 20 oz (RD$ 335 → ahorra 35)
+    (14, 9, 1), (14, 11, 1);    -- empanada + flan de vainilla    (RD$ 150 → ahorra 15)
+GO
+
