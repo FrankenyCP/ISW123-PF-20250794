@@ -1,0 +1,362 @@
+﻿using System.Globalization;
+using CapaNegocios;
+
+namespace CapaPresentacion;
+
+// TODO: Arquitectura en capas - Formulario de CapaPresentacion; solo muestra y pide datos, las reglas están en GestorProductos
+// TODO: Menú - Pantalla del administrador: crear productos, cambiar precios y reponer las porciones del día
+public partial class FrmProductos : Form
+{
+    private static readonly CultureInfo culturaRD = new CultureInfo("es-DO");
+    private readonly GestorProductos gestor = new GestorProductos();
+
+    private List<Producto> todos = new List<Producto>();   // el menú completo, como vino de la base
+    private Producto? seleccionado = null;                 // null = se está creando un producto nuevo
+    private bool llenandoTabla = false;                    // evita que la tabla cambie la ficha mientras se llena
+    private bool nombreConError = false;                   // pinta de rojo el borde del nombre
+
+    public FrmProductos()
+    {
+        InitializeComponent();
+        ConfigurarTabla();
+        LlenarCombos();
+        LimpiarFicha();
+    }
+
+    private async void FrmProductos_Load(object? sender, EventArgs e)
+    {
+        await CargarAsync();
+    }
+
+    // TODO: Llamadas asíncronas - Trae el menú de la base sin congelar la pantalla
+    // TODO: Captura de error (try-catch) - Si la base falla se avisa con un mensaje, el programa no se cae
+    private async Task CargarAsync(string? nombreSeleccionar = null)
+    {
+        try
+        {
+            UseWaitCursor = true;
+            todos = await gestor.ObtenerTodosAsync();
+            MostrarLista(nombreSeleccionar);
+        }
+        catch (ErrorConexionException ex)
+        {
+            MessageBox.Show(this, $"{ex.Message}\n\nRevise que SQL Server esté encendido.",
+                "Menú y porciones", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            UseWaitCursor = false;
+        }
+    }
+
+    // Llena los ComboBox con los valores de los enums
+    private void LlenarCombos()
+    {
+        cboFiltroCategoria.Items.Add("Todas las categorías");
+        foreach (CategoriaProducto categoria in Enum.GetValues<CategoriaProducto>())
+        {
+            cboFiltroCategoria.Items.Add(categoria);
+            cboCategoria.Items.Add(categoria);
+        }
+
+        foreach (TipoProducto tipo in Enum.GetValues<TipoProducto>())
+            cboTipo.Items.Add(tipo);
+
+        cboFiltroCategoria.SelectedIndex = 0;
+    }
+
+    // TODO: Atributo propio - El ComboBox muestra la [Etiqueta] del enum ("Comida preparada") y no el nombre pegado
+    private void Combo_Format(object? sender, ListControlConvertEventArgs e)
+    {
+        if (e.ListItem is Enum valor)
+            e.Value = valor.ObtenerEtiqueta();
+    }
+
+    // Colores y letras de la tabla, con la misma paleta del login
+    private void ConfigurarTabla()
+    {
+        dgvProductos.EnableHeadersVisualStyles = false;
+        dgvProductos.ColumnHeadersDefaultCellStyle.BackColor = Tema.Secundario;
+        dgvProductos.ColumnHeadersDefaultCellStyle.SelectionBackColor = Tema.Secundario;
+        dgvProductos.ColumnHeadersDefaultCellStyle.ForeColor = Tema.Texto;
+        dgvProductos.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+        dgvProductos.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
+        dgvProductos.ColumnHeadersHeight = 42;
+        dgvProductos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+
+        dgvProductos.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+        dgvProductos.DefaultCellStyle.ForeColor = Tema.Texto;
+        dgvProductos.DefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);
+        dgvProductos.DefaultCellStyle.SelectionForeColor = Tema.Texto;
+        dgvProductos.DefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
+        dgvProductos.RowTemplate.Height = 40;
+        dgvProductos.GridColor = Tema.BordePanel;
+
+        // Los números van a la derecha y con letra Consolas, como en una caja registradora
+        foreach (DataGridViewColumn columna in new[] { colPrecio, colDisponible })
+        {
+            columna.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            columna.DefaultCellStyle.Font = new Font("Consolas", 10F);
+            columna.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
+        }
+        colEstado.DefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+    }
+
+    // Llena la tabla con lo que coincide con la búsqueda, la categoría y la casilla de inactivos
+    private void MostrarLista(string? nombreSeleccionar = null)
+    {
+        CategoriaProducto? categoria = cboFiltroCategoria.SelectedItem as CategoriaProducto?;
+        List<Producto> visibles = gestor.Filtrar(todos, txtBuscar.Text, categoria);
+
+        if (!chkInactivos.Checked)
+            visibles = visibles.FindAll(p => p.Activo);
+
+        llenandoTabla = true;
+        dgvProductos.Rows.Clear();
+        foreach (Producto p in visibles)
+        {
+            int indice = dgvProductos.Rows.Add(
+                p.Nombre,
+                p.Categoria.ObtenerEtiqueta(),
+                p.Tipo.ObtenerEtiqueta(),
+                "RD$ " + p.Precio.ToString("N2", culturaRD),
+                p.Disponible.ToString(),
+                p.Activo ? p.Estado : "Fuera del menú");
+
+            DataGridViewRow fila = dgvProductos.Rows[indice];
+            fila.Tag = p;   // cada fila guarda su objeto Producto
+            PintarFila(fila, p);
+        }
+        dgvProductos.ClearSelection();
+        dgvProductos.CurrentCell = null;
+        llenandoTabla = false;
+
+        ActualizarResumen(visibles.Count);
+
+        // Vuelve a marcar el producto que se estaba editando (o el que se acaba de guardar)
+        string? buscado = nombreSeleccionar ?? seleccionado?.Nombre;
+        if (buscado == null) return;
+
+        foreach (DataGridViewRow fila in dgvProductos.Rows)
+        {
+            if (fila.Tag is Producto p && string.Equals(p.Nombre, buscado, StringComparison.CurrentCultureIgnoreCase))
+            {
+                dgvProductos.CurrentCell = fila.Cells[0];   // esto dispara SelectionChanged y carga la ficha
+                return;
+            }
+        }
+
+        LimpiarFicha();   // ya no aparece en la lista (por el filtro o porque se sacó del menú)
+    }
+
+    // Color del estado: rojo agotado, ámbar por agotarse, verde disponible; gris si está fuera del menú
+    private static void PintarFila(DataGridViewRow fila, Producto p)
+    {
+        DataGridViewCell estado = fila.Cells["colEstado"];
+
+        if (!p.Activo)
+        {
+            fila.DefaultCellStyle.ForeColor = Color.FromArgb(150, 145, 138);
+            estado.Style.ForeColor = Color.FromArgb(150, 145, 138);
+        }
+        else if (p.Agotado)
+            estado.Style.ForeColor = Tema.Error;
+        else if (p.QuedanPocas)
+            estado.Style.ForeColor = Tema.Ambar;
+        else
+            estado.Style.ForeColor = Tema.Oliva;
+    }
+
+    private void ActualizarResumen(int mostrados)
+    {
+        int enMenu = 0, agotados = 0, porAgotarse = 0;
+        foreach (Producto p in todos)
+        {
+            if (!p.Activo) continue;
+            enMenu++;
+            if (p.Agotado) agotados++;
+            else if (p.QuedanPocas) porAgotarse++;
+        }
+
+        lblResumen.Text = $"Mostrando {mostrados}  ·  {enMenu} en el menú  ·  " +
+                          $"{agotados} agotados  ·  {porAgotarse} por agotarse";
+    }
+
+    // Cualquier cambio en la búsqueda, la categoría o la casilla vuelve a filtrar la tabla
+    private void Filtros_Cambiaron(object? sender, EventArgs e)
+    {
+        MostrarLista();
+    }
+
+    private void dgvProductos_SelectionChanged(object? sender, EventArgs e)
+    {
+        if (llenandoTabla || dgvProductos.SelectedRows.Count == 0) return;
+
+        if (dgvProductos.SelectedRows[0].Tag is Producto p)
+            CargarFicha(p);
+    }
+
+    // Pasa los datos del producto elegido a la ficha de la derecha
+    private void CargarFicha(Producto p)
+    {
+        seleccionado = p;
+        lblFichaTitulo.Text = "Editar producto";
+        lblFichaAyuda.Text = "Cambie los datos y pulse Guardar.";
+
+        txtNombre.Text = p.Nombre;
+        cboCategoria.SelectedItem = p.Categoria;
+        cboTipo.SelectedItem = p.Tipo;
+        nudPrecio.Value = Math.Min(p.Precio, nudPrecio.Maximum);
+        nudDisponible.Value = Math.Min(p.Disponible, (int)nudDisponible.Maximum);
+        chkActivo.Checked = p.Activo;
+
+        btnDesactivar.Enabled = p.Activo;
+        LimpiarMensaje();
+    }
+
+    // Deja la ficha vacía para crear un producto nuevo
+    private void LimpiarFicha()
+    {
+        seleccionado = null;
+        lblFichaTitulo.Text = "Nuevo producto";
+        lblFichaAyuda.Text = "Complete los datos y pulse Guardar.";
+
+        txtNombre.Clear();
+        cboCategoria.SelectedIndex = 0;
+        cboTipo.SelectedIndex = 0;
+        nudPrecio.Value = 0;
+        nudDisponible.Value = 0;
+        chkActivo.Checked = true;
+
+        btnDesactivar.Enabled = false;
+        LimpiarMensaje();
+    }
+
+    // Cambia "porciones" por "unidades" según el tipo elegido (polimorfismo: lo responde la clase hija)
+    private void cboTipo_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (cboTipo.SelectedItem is TipoProducto tipo)
+            lblMedida.Text = Producto.Crear(tipo).Medida;
+    }
+
+    private void btnNuevo_Click(object? sender, EventArgs e)
+    {
+        dgvProductos.ClearSelection();
+        LimpiarFicha();
+        txtNombre.Focus();
+    }
+
+    private async void btnGuardar_Click(object? sender, EventArgs e)
+    {
+        if (cboTipo.SelectedItem is not TipoProducto tipo ||
+            cboCategoria.SelectedItem is not CategoriaProducto categoria)
+            return;
+
+        // TODO: Polimorfismo - Se crea la hija que corresponde al tipo elegido
+        Producto p = Producto.Crear(tipo);
+        p.IdProducto = seleccionado?.IdProducto ?? 0;   // 0 = nuevo
+        p.Nombre = txtNombre.Text;
+        p.Categoria = categoria;
+        p.Precio = nudPrecio.Value;
+        p.Disponible = (int)nudDisponible.Value;
+        p.Activo = chkActivo.Checked;
+
+        btnGuardar.Enabled = false;
+        try
+        {
+            ResultadoOperacion resultado = await gestor.GuardarAsync(p);
+            if (!resultado.Exito)
+            {
+                MostrarMensaje(resultado.Mensaje, true);
+                return;
+            }
+
+            await CargarAsync(p.Nombre.Trim());
+            MostrarMensaje(resultado.Mensaje, false);
+        }
+        catch (ErrorConexionException ex)
+        {
+            MessageBox.Show(this, ex.Message, "Menú y porciones", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            btnGuardar.Enabled = true;
+        }
+    }
+
+    // Saca el producto del menú, pidiendo confirmación primero
+    private async void btnDesactivar_Click(object? sender, EventArgs e)
+    {
+        if (seleccionado == null) return;
+
+        DialogResult respuesta = MessageBox.Show(this,
+            $"¿Sacar \"{seleccionado.Nombre}\" del menú?\n\nLa cajera ya no lo verá en la Caja. " +
+            "Para volver a ponerlo, márquelo como disponible en el menú y guarde.",
+            "Sacar del menú", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+        if (respuesta != DialogResult.Yes) return;
+
+        try
+        {
+            ResultadoOperacion resultado = await gestor.DesactivarAsync(seleccionado);
+            await CargarAsync();
+            MostrarMensaje(resultado.Mensaje, !resultado.Exito);
+        }
+        catch (ErrorConexionException ex)
+        {
+            MessageBox.Show(this, ex.Message, "Menú y porciones", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    // Mensaje debajo de la ficha: rojo si es error, verde si salió bien
+    private void MostrarMensaje(string mensaje, bool esError)
+    {
+        lblMensaje.Text = mensaje;
+        lblMensaje.ForeColor = esError ? Tema.Error : Tema.Oliva;
+
+        // Si el error es del nombre (vacío, muy largo o repetido), su borde se pone rojo
+        nombreConError = esError &&
+            (mensaje.Contains("nombre", StringComparison.OrdinalIgnoreCase) || mensaje.StartsWith("Ya existe"));
+        pnlNombre.Invalidate();
+    }
+
+    private void LimpiarMensaje()
+    {
+        lblMensaje.Text = string.Empty;
+        nombreConError = false;
+        pnlNombre.Invalidate();
+    }
+
+    private void txtNombre_TextChanged(object? sender, EventArgs e)
+    {
+        if (nombreConError) LimpiarMensaje();
+    }
+
+    // Borde de 1 px de las cajas de texto (igual que en el login)
+    private void pnlCampo_Paint(object? sender, PaintEventArgs e)
+    {
+        if (sender is Panel panel)
+            Tema.DibujarBordeCampo(panel, e.Graphics, panel == pnlNombre && nombreConError);
+    }
+
+    // Al hacer clic en el borde de la caja, el cursor entra al TextBox
+    private void pnlCampo_Click(object? sender, EventArgs e)
+    {
+        if (sender is Panel panel && panel.Controls.Count > 0)
+            panel.Controls[0].Focus();
+    }
+
+    // Al entrar o salir de una caja se repinta su borde (verde con el foco)
+    private void txtCampo_FocoCambio(object? sender, EventArgs e)
+    {
+        pnlNombre.Invalidate();
+        pnlBuscar.Invalidate();
+    }
+
+    // Línea fina que separa la ficha de la tabla
+    private void pnlFicha_Paint(object? sender, PaintEventArgs e)
+    {
+        using Pen lapiz = new Pen(Tema.BordePanel, 1);
+        e.Graphics.DrawLine(lapiz, 0, 0, 0, pnlFicha.Height);
+    }
+}

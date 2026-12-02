@@ -90,8 +90,8 @@ public partial class FrmPrincipal : Form
 
     private void btnProductos_Click(object? sender, EventArgs e)
     {
-        SeleccionarOpcion(btnProductos, "Productos y porciones");
-        MostrarPendiente("Productos y porciones");
+        SeleccionarOpcion(btnProductos, "Menú y porciones");
+        AbrirEnArea(new FrmProductos());
     }
 
     private void btnUsuarios_Click(object? sender, EventArgs e)

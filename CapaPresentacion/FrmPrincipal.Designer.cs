@@ -93,7 +93,7 @@
             btnCierre.Location = new Point(0, 340);
             btnCierre.Name = "btnCierre";
             btnCierre.Padding = new Padding(20, 0, 0, 0);
-            btnCierre.Size = new Size(260, 70);
+            btnCierre.Size = new Size(260, 50);
             btnCierre.TabIndex = 5;
             btnCierre.Text = "Cierre del día";
             btnCierre.TextAlign = ContentAlignment.MiddleLeft;
@@ -135,7 +135,7 @@
             btnProductos.Padding = new Padding(20, 0, 0, 0);
             btnProductos.Size = new Size(260, 50);
             btnProductos.TabIndex = 3;
-            btnProductos.Text = "Productos y porciones";
+            btnProductos.Text = "Menú y porciones";
             btnProductos.TextAlign = ContentAlignment.MiddleLeft;
             btnProductos.UseVisualStyleBackColor = false;
             btnProductos.Click += btnProductos_Click;

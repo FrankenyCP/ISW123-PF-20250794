@@ -15,6 +15,7 @@ internal static class Tema
     public static readonly Color Texto = Color.FromArgb(30, 28, 26);           // carbón, nunca negro puro
     public static readonly Color Error = Color.FromArgb(184, 58, 58);          // rojo ladrillo
     public static readonly Color Oliva = Color.FromArgb(61, 122, 82);          // disponible / conectado
+    public static readonly Color Ambar = Color.FromArgb(176, 112, 24);         // por agotarse
     public static readonly Color BarraEstado = Color.FromArgb(226, 221, 213);  // StatusStrip
 
     // Dibuja el borde de 1px de una caja de texto: verde si tiene el foco, rojo si tiene error
