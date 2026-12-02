@@ -2,7 +2,7 @@
    CAFETERÍA UNIVERSITARIA — Base de datos del sistema
    Proyecto final ISW-123 · Frankeny Antonio Castillo Paniagua · 2025-0794
    ---------------------------------------------------------------------
-   Reglas de nombres que seguimos (las de la clase de Base de Datos):
+   Reglas de nombres que seguí :
      - Las tablas van en MAYÚSCULAS y en singular: USUARIO, PRODUCTO.
      - Las columnas van en minúsculas y con guion bajo: id_usuario, fecha_hora.
      - Cada regla de la tabla tiene un nombre que dice qué es:
