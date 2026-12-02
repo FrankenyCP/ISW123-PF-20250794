@@ -56,11 +56,15 @@ public partial class FrmProductos : Form
         foreach (CategoriaProducto categoria in Enum.GetValues<CategoriaProducto>())
         {
             cboFiltroCategoria.Items.Add(categoria);
-            cboCategoria.Items.Add(categoria);
+            if (categoria != CategoriaProducto.Combo)        // los combos se arman con su propia ventana
+                cboCategoria.Items.Add(categoria);
         }
 
         foreach (TipoProducto tipo in Enum.GetValues<TipoProducto>())
-            cboTipo.Items.Add(tipo);
+        {
+            if (tipo != TipoProducto.Combo)
+                cboTipo.Items.Add(tipo);
+        }
 
         cboFiltroCategoria.SelectedIndex = 0;
     }
@@ -200,18 +204,46 @@ public partial class FrmProductos : Form
     private void CargarFicha(Producto p)
     {
         seleccionado = p;
-        lblFichaTitulo.Text = "Editar producto";
-        lblFichaAyuda.Text = "Cambie los datos y pulse Guardar.";
 
         txtNombre.Text = p.Nombre;
-        cboCategoria.SelectedItem = p.Categoria;
-        cboTipo.SelectedItem = p.Tipo;
         nudPrecio.Value = Math.Min(p.Precio, nudPrecio.Maximum);
         nudDisponible.Value = Math.Min(p.Disponible, (int)nudDisponible.Maximum);
         chkActivo.Checked = p.Activo;
 
+        if (p is Combo combo)
+        {
+            // El combo se ve aquí, pero se cambia en su propia ventana (botón Editar combo)
+            lblFichaTitulo.Text = "Combo";
+            lblFichaAyuda.Text = $"Lleva: {combo.Contenido}";
+            cboCategoria.SelectedIndex = -1;
+            cboTipo.SelectedIndex = -1;
+            lblMedida.Text = combo.Medida;
+            btnArmarCombo.Text = "Editar combo…";
+        }
+        else
+        {
+            lblFichaTitulo.Text = "Editar producto";
+            lblFichaAyuda.Text = "Cambie los datos y pulse Guardar.";
+            cboCategoria.SelectedItem = p.Categoria;
+            cboTipo.SelectedItem = p.Tipo;
+            btnArmarCombo.Text = "Armar combo nuevo…";
+        }
+
+        HabilitarFicha(p is not Combo);
         btnDesactivar.Enabled = p.Activo;
         LimpiarMensaje();
+    }
+
+    // Activa o bloquea los campos de la ficha (con un combo se bloquean)
+    private void HabilitarFicha(bool habilitar)
+    {
+        txtNombre.Enabled = habilitar;
+        cboCategoria.Enabled = habilitar;
+        cboTipo.Enabled = habilitar;
+        nudPrecio.Enabled = habilitar;
+        nudDisponible.Enabled = habilitar;
+        chkActivo.Enabled = habilitar;
+        btnGuardar.Enabled = habilitar;
     }
 
     // Deja la ficha vacía para crear un producto nuevo
@@ -228,6 +260,8 @@ public partial class FrmProductos : Form
         nudDisponible.Value = 0;
         chkActivo.Checked = true;
 
+        HabilitarFicha(true);
+        btnArmarCombo.Text = "Armar combo nuevo…";
         btnDesactivar.Enabled = false;
         LimpiarMensaje();
     }
@@ -248,6 +282,8 @@ public partial class FrmProductos : Form
 
     private async void btnGuardar_Click(object? sender, EventArgs e)
     {
+        if (seleccionado is Combo) return;   // los combos se guardan desde su ventana
+
         if (cboTipo.SelectedItem is not TipoProducto tipo ||
             cboCategoria.SelectedItem is not CategoriaProducto categoria)
             return;
@@ -282,6 +318,18 @@ public partial class FrmProductos : Form
         {
             btnGuardar.Enabled = true;
         }
+    }
+
+    // Abre la ventana del combo: para editar el combo elegido o para armar uno nuevo
+    private async void btnArmarCombo_Click(object? sender, EventArgs e)
+    {
+        Combo? existente = seleccionado as Combo;
+
+        using FrmCombo ventana = new FrmCombo(todos, existente);
+        if (ventana.ShowDialog(this) != DialogResult.OK) return;
+
+        await CargarAsync(ventana.NombreGuardado);
+        MostrarMensaje(ventana.MensajeResultado, false);
     }
 
     // Saca el producto del menú, pidiendo confirmación primero

@@ -8,5 +8,8 @@ public enum TipoProducto
     ComidaPreparada = 1,
 
     [Etiqueta("Producto empacado")]
-    ProductoEmpacado = 2
+    ProductoEmpacado = 2,
+
+    [Etiqueta("Combo")]
+    Combo = 3
 }

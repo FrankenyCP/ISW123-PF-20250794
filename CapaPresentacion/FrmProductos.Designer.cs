@@ -46,6 +46,7 @@
             txtBuscar = new TextBox();
             pnlFicha = new Panel();
             btnDesactivar = new Button();
+            btnArmarCombo = new Button();
             btnNuevo = new Button();
             btnGuardar = new Button();
             lblMensaje = new Label();
@@ -259,6 +260,7 @@
             // pnlFicha
             // 
             pnlFicha.BackColor = Color.White;
+            pnlFicha.Controls.Add(btnArmarCombo);
             pnlFicha.Controls.Add(btnDesactivar);
             pnlFicha.Controls.Add(btnNuevo);
             pnlFicha.Controls.Add(btnGuardar);
@@ -300,7 +302,7 @@
             lblFichaAyuda.ForeColor = Color.FromArgb(120, 114, 106);
             lblFichaAyuda.Location = new Point(24, 58);
             lblFichaAyuda.Name = "lblFichaAyuda";
-            lblFichaAyuda.Size = new Size(352, 22);
+            lblFichaAyuda.Size = new Size(352, 40);
             lblFichaAyuda.TabIndex = 1;
             lblFichaAyuda.Text = "Complete los datos y pulse Guardar.";
             // 
@@ -526,6 +528,24 @@
             btnDesactivar.UseVisualStyleBackColor = false;
             btnDesactivar.Click += btnDesactivar_Click;
             // 
+            // btnArmarCombo
+            // 
+            btnArmarCombo.BackColor = Color.White;
+            btnArmarCombo.Cursor = Cursors.Hand;
+            btnArmarCombo.FlatAppearance.BorderColor = Color.DarkGreen;
+            btnArmarCombo.FlatAppearance.MouseDownBackColor = Color.FromArgb(210, 228, 212);
+            btnArmarCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(232, 242, 233);
+            btnArmarCombo.FlatStyle = FlatStyle.Flat;
+            btnArmarCombo.Font = new Font("Segoe UI Semibold", 9.5F);
+            btnArmarCombo.ForeColor = Color.DarkGreen;
+            btnArmarCombo.Location = new Point(24, 594);
+            btnArmarCombo.Name = "btnArmarCombo";
+            btnArmarCombo.Size = new Size(352, 45);
+            btnArmarCombo.TabIndex = 18;
+            btnArmarCombo.Text = "Armar combo nuevo…";
+            btnArmarCombo.UseVisualStyleBackColor = false;
+            btnArmarCombo.Click += btnArmarCombo_Click;
+            // 
             // FrmProductos
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -577,6 +597,7 @@
         private TextBox txtBuscar;
         private Panel pnlFicha;
         private Button btnDesactivar;
+        private Button btnArmarCombo;
         private Button btnNuevo;
         private Button btnGuardar;
         private Label lblMensaje;

@@ -7,5 +7,8 @@ public enum CategoriaProducto
     Almuerzo = 2,
     Bebida = 3,
     Merienda = 4,
-    Postre = 5
+    Postre = 5,
+
+    [Etiqueta("Combos")]
+    Combo = 6
 }

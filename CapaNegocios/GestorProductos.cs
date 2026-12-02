@@ -7,30 +7,49 @@ namespace CapaNegocios;
 // TODO: Tipos (record) - Resultado de guardar o desactivar: si salió bien y el mensaje para el usuario
 public record ResultadoOperacion(bool Exito, string Mensaje);
 
-// TODO: Arquitectura en capas - Clase de CapaNegocios; está entre FrmProductos (Presentación) y ProductoCD (Datos)
-// TODO: Reglas de negocio - Valida nombre, precio y porciones antes de guardar en la base
+// TODO: Arquitectura en capas - Clase de CapaNegocios; está entre FrmProductos (Presentación) y ProductoCD/ComboCD (Datos)
+// TODO: Reglas de negocio - Valida nombre, precio, porciones y combos antes de guardar en la base
 public class GestorProductos
 {
     private static readonly CultureInfo culturaRD = new CultureInfo("es-DO");
     private readonly ProductoCD productoCD = new ProductoCD();
+    private readonly ComboCD comboCD = new ComboCD();
 
-    // TODO: Llamadas asíncronas - Trae el menú completo, ya convertido en objetos Producto y ordenado
+    // TODO: Llamadas asíncronas - Trae el menú completo, con los combos ya armados, y ordenado
     // TODO: Captura de error (try-catch) - Si la base falla, lanza ErrorConexionException (excepción propia)
     public async Task<List<Producto>> ObtenerTodosAsync()
     {
         List<_Producto> filas;
+        List<_ComboDetalle> detallesCombos;
         try
         {
             filas = await productoCD.ObtenerTodosAsync();
+            detallesCombos = await comboCD.ObtenerTodosAsync();
         }
         catch (SqlException ex)
         {
             throw new ErrorConexionException("No se pudo cargar el menú.", ex);
         }
 
+        // TODO: Colecciones (Dictionary) - Guarda cada producto por su número para encontrarlo al instante
+        var porId = new Dictionary<int, Producto>();
         var productos = new List<Producto>();
         foreach (_Producto fila in filas)
-            productos.Add(ConvertirAProducto(fila));
+        {
+            Producto p = ConvertirAProducto(fila);
+            productos.Add(p);
+            porId[p.IdProducto] = p;
+        }
+
+        // A cada combo se le agregan los productos que lleva
+        foreach (_ComboDetalle d in detallesCombos)
+        {
+            if (porId.TryGetValue(d.IdCombo, out Producto? encontrado) && encontrado is Combo combo &&
+                porId.TryGetValue(d.IdProducto, out Producto? parte))
+            {
+                combo.Componentes.Add(new ComponenteCombo(parte, d.Cantidad));
+            }
+        }
 
         productos.Sort();   // usa el CompareTo de Producto: por categoría y luego por nombre
         return productos;
@@ -57,6 +76,7 @@ public class GestorProductos
     }
 
     // Guarda el producto: si no tiene Id es nuevo (INSERT); si ya tiene, se edita (UPDATE)
+    // Los combos se guardan aparte, con sus productos, en una transacción (ComboCD)
     public async Task<ResultadoOperacion> GuardarAsync(Producto p)
     {
         string? error = Validar(p);
@@ -66,9 +86,23 @@ public class GestorProductos
         try
         {
             _Producto fila = ConvertirAFila(p);
-            bool guardado = p.IdProducto == 0
-                ? await productoCD.InsertarAsync(fila)
-                : await productoCD.EditarAsync(fila);
+            bool guardado;
+
+            if (p is Combo combo)
+            {
+                var detalles = new List<_ComboDetalle>();
+                foreach (ComponenteCombo c in combo.Componentes)
+                    detalles.Add(new _ComboDetalle(combo.IdProducto, c.Producto.IdProducto, c.Cantidad));
+
+                await comboCD.GuardarAsync(fila, detalles);
+                guardado = true;
+            }
+            else
+            {
+                guardado = p.IdProducto == 0
+                    ? await productoCD.InsertarAsync(fila)
+                    : await productoCD.EditarAsync(fila);
+            }
 
             return guardado
                 ? new ResultadoOperacion(true, $"\"{p.Nombre.Trim()}\" se guardó correctamente.")
@@ -116,10 +150,28 @@ public class GestorProductos
         if (p.Disponible < 0)
             return $"Las {p.Medida} disponibles no pueden ser negativas.";
 
+        // Reglas que solo aplican a los combos
+        if (p is Combo combo)
+        {
+            int piezas = 0;
+            foreach (ComponenteCombo c in combo.Componentes)
+            {
+                if (c.Producto is Combo)
+                    return "Un combo no puede llevar otro combo.";
+                piezas += c.Cantidad;
+            }
+
+            if (piezas < 2)
+                return "Un combo debe llevar por lo menos 2 productos.";
+
+            if (combo.Precio >= combo.PrecioPorSeparado)
+                return $"El combo debe costar menos que por separado (RD$ {combo.PrecioPorSeparado.ToString("N2", culturaRD)}).";
+        }
+
         return null;
     }
 
-    // Fila de la base (_Producto) → objeto de negocio (ComidaPreparada o ProductoEmpacado)
+    // Fila de la base (_Producto) → objeto de negocio (ComidaPreparada, ProductoEmpacado o Combo)
     private static Producto ConvertirAProducto(_Producto fila)
     {
         Producto p = Producto.Crear((TipoProducto)fila.Tipo);
@@ -127,15 +179,16 @@ public class GestorProductos
         p.Nombre = fila.Nombre;
         p.Categoria = (CategoriaProducto)fila.Categoria;
         p.Precio = fila.Precio;
-        p.Disponible = fila.Disponible;
+        p.Disponible = fila.Disponible;   // en el Combo esto se ignora
         p.Activo = fila.Activo;
         return p;
     }
 
-    // Objeto de negocio → fila de la base, para guardarla
+    // Objeto de negocio → fila de la base, para guardarla (el combo guarda 0 en disponible)
     private static _Producto ConvertirAFila(Producto p)
     {
+        int disponible = p is Combo ? 0 : p.Disponible;
         return new _Producto(p.IdProducto, p.Nombre.Trim(), (int)p.Categoria,
-                             (int)p.Tipo, p.Precio, p.Disponible, p.Activo);
+                             (int)p.Tipo, p.Precio, disponible, p.Activo);
     }
 }
