@@ -18,6 +18,19 @@ internal static class Tema
     public static readonly Color Ambar = Color.FromArgb(176, 112, 24);         // por agotarse
     public static readonly Color BarraEstado = Color.FromArgb(226, 221, 213);  // StatusStrip
 
+    // Escala de la pantalla: 1.0 al 100 %, 1.25 al 125 %, 1.5 al 150 %...
+    // Sirve para los controles que se crean por código, que Windows no agranda solo
+    public static readonly float Escala = CalcularEscala();
+
+    private static float CalcularEscala()
+    {
+        using Graphics g = Graphics.FromHwnd(IntPtr.Zero);
+        return g.DpiX / 96f;
+    }
+
+    // Convierte una medida pensada al 100 % a la escala de esta pantalla. Ej.: E(100) = 125 al 125 %
+    public static int E(int valor) => (int)Math.Round(valor * Escala);
+
     // Dibuja el borde de 1px de una caja de texto: verde si tiene el foco, rojo si tiene error
     public static void DibujarBordeCampo(Control campo, Graphics g, bool conError)
     {

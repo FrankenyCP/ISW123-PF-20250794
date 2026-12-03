@@ -13,6 +13,12 @@ public partial class FrmPrincipal : Form
     // Botón del menú que está seleccionado (se pinta verde)
     private Button? botonActivo = null;
 
+    // La Caja se crea una sola vez y se guarda: si se va a otra pantalla, el pedido a medias no se pierde
+    private FrmCaja? caja = null;
+
+    // La Caja está a la vista ahora mismo
+    private bool CajaVisible => caja != null && pnlArea.Controls.Contains(caja);
+
     public FrmPrincipal()
     {
         InitializeComponent();
@@ -32,6 +38,14 @@ public partial class FrmPrincipal : Form
         btnProductos.Visible = esAdministrador;
         btnUsuarios.Visible = esAdministrador;
         btnCierre.Visible = esAdministrador;
+
+        // Cada cajero empieza con su propia Caja (pedido vacío)
+        if (caja != null)
+        {
+            pnlArea.Controls.Remove(caja);
+            caja.Dispose();
+            caja = null;
+        }
 
         btnCaja_Click(btnCaja, EventArgs.Empty);   // siempre empieza en la Caja
     }
@@ -53,7 +67,7 @@ public partial class FrmPrincipal : Form
         foreach (Control anterior in pnlArea.Controls.Cast<Control>().ToList())
         {
             pnlArea.Controls.Remove(anterior);
-            if (anterior != lblPendiente) anterior.Dispose();
+            if (anterior != lblPendiente && anterior != caja) anterior.Dispose();   // la Caja no se destruye
         }
 
         formulario.TopLevel = false;
@@ -69,17 +83,27 @@ public partial class FrmPrincipal : Form
         foreach (Control anterior in pnlArea.Controls.Cast<Control>().ToList())
         {
             pnlArea.Controls.Remove(anterior);
-            if (anterior != lblPendiente) anterior.Dispose();
+            if (anterior != lblPendiente && anterior != caja) anterior.Dispose();   // la Caja no se destruye
         }
 
         lblPendiente.Text = $"{nombre}: pantalla en construcción.";
         pnlArea.Controls.Add(lblPendiente);
     }
 
-    private void btnCaja_Click(object? sender, EventArgs e)
+    private async void btnCaja_Click(object? sender, EventArgs e)
     {
         SeleccionarOpcion(btnCaja, "Caja");
-        MostrarPendiente("Caja");
+
+        if (caja == null)
+        {
+            caja = new FrmCaja();
+            AbrirEnArea(caja);
+        }
+        else if (!CajaVisible)
+        {
+            AbrirEnArea(caja);              // vuelve con el mismo pedido que tenía
+            await caja.AlVolverAsync();     // y trae las porciones al día si no hay pedido a medias
+        }
     }
 
     private void btnPedidos_Click(object? sender, EventArgs e)
@@ -109,6 +133,8 @@ public partial class FrmPrincipal : Form
     // TODO: Login - Cambio de cajero: cierra la sesión y vuelve a pedir usuario y contraseña, sin cerrar el sistema
     private void btnCambiarCajero_Click(object? sender, EventArgs e)
     {
+        if (HayPedidoSinTerminar()) return;
+
         DialogResult respuesta = MessageBox.Show(this,
             $"¿Cerrar la sesión de {Sesion.NombreCompleto} para que entre otro usuario?",
             "Cambiar cajero", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
@@ -134,6 +160,8 @@ public partial class FrmPrincipal : Form
 
     private void btnSalir_Click(object? sender, EventArgs e)
     {
+        if (HayPedidoSinTerminar()) return;
+
         DialogResult respuesta = MessageBox.Show(this, "¿Desea salir del sistema?",
             "Salir", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
@@ -141,13 +169,32 @@ public partial class FrmPrincipal : Form
             Close();
     }
 
-    // Atajo de teclado: F2 abre la Caja desde cualquier lugar
+    // RN4: no se puede cambiar de cajero ni salir con un pedido abierto
+    private bool HayPedidoSinTerminar()
+    {
+        if (caja == null || !caja.TienePedidoEnCurso) return false;
+
+        MessageBox.Show(this, "Hay un pedido sin cobrar en la Caja.\n\nCóbrelo o cancélelo antes de continuar.",
+            "Pedido abierto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        btnCaja_Click(btnCaja, EventArgs.Empty);
+        return true;
+    }
+
+    // Atajos de teclado: F2 abre la Caja o empieza un pedido nuevo; F5 cobra
     private void FrmPrincipal_KeyDown(object? sender, KeyEventArgs e)
     {
         if (e.KeyCode == Keys.F2)
         {
-            btnCaja_Click(btnCaja, EventArgs.Empty);
+            if (CajaVisible) caja!.NuevoPedido();
+            else btnCaja_Click(btnCaja, EventArgs.Empty);
             e.Handled = true;
+            e.SuppressKeyPress = true;
+        }
+        else if (e.KeyCode == Keys.F5 && CajaVisible)
+        {
+            _ = caja!.CobrarAsync();
+            e.Handled = true;
+            e.SuppressKeyPress = true;
         }
     }
 
