@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using CapaDatos;
 
 namespace CapaNegocios;
 
@@ -65,11 +66,59 @@ public static class Ticket
         return sb.ToString();
     }
 
+    // Copia de un ticket ya guardado en la base (para Pedidos del día); si fue cancelado lo dice con su motivo
+    public static string GenerarCopia(PedidoRegistrado pedido, List<_DetallePedido> detalles)
+    {
+        var sb = new StringBuilder();
+        string linea = new string('-', Ancho);
+
+        sb.AppendLine(Centrar("CAFETERÍA UNIVERSITARIA"));
+        sb.AppendLine(Centrar("Universidad Central del Este"));
+        sb.AppendLine(Centrar(pedido.Estado == EstadoPedido.Cancelado ? "*** PEDIDO CANCELADO ***" : "COPIA"));
+        sb.AppendLine(linea);
+        sb.AppendLine($"Ticket N.º {pedido.IdPedido:D6}");
+        sb.AppendLine($"Fecha:   {pedido.FechaHora.ToString("dd/MM/yyyy hh:mm tt", culturaRD)}");
+        sb.AppendLine($"Cajero:  {pedido.Cajero}");
+        string cliente = pedido.Cliente.ObtenerEtiqueta();
+        if (!string.IsNullOrWhiteSpace(pedido.Carnet))
+            cliente += $" (carnet {pedido.Carnet})";
+        sb.AppendLine($"Cliente: {cliente}");
+        sb.AppendLine(linea);
+
+        foreach (_DetallePedido d in detalles)
+            sb.AppendLine(Columnas($"{d.Cantidad} x {d.NombreProducto}", Dinero(d.PrecioUnitario * d.Cantidad)));
+
+        sb.AppendLine(linea);
+        sb.AppendLine(Columnas("Subtotal", "RD$ " + Dinero(pedido.Subtotal)));
+        if (pedido.Descuento > 0)
+            sb.AppendLine(Columnas("Descuento", "- RD$ " + Dinero(pedido.Descuento)));
+        sb.AppendLine(Columnas("TOTAL", "RD$ " + Dinero(pedido.Total)));
+
+        if (pedido.MontoRecibido.HasValue)
+        {
+            sb.AppendLine(Columnas("Efectivo", "RD$ " + Dinero(pedido.MontoRecibido.Value)));
+            sb.AppendLine(Columnas("Devuelta", "RD$ " + Dinero(pedido.MontoRecibido.Value - pedido.Total)));
+        }
+
+        if (pedido.Estado == EstadoPedido.Cancelado)
+        {
+            sb.AppendLine(linea);
+            sb.AppendLine($"Motivo: {pedido.MotivoCancelacion}");
+        }
+
+        sb.AppendLine(linea);
+        sb.AppendLine(Centrar($"Estado: {pedido.Estado}"));
+        return sb.ToString();
+    }
+
+    // Dónde queda guardado el .txt de un ticket
+    public static string RutaDe(int idPedido) => Path.Combine(carpeta, $"ticket_{idPedido:D6}.txt");
+
     // TODO: Llamadas asíncronas - Guarda el ticket en Tickets\ticket_000012.txt sin congelar la Caja
     public static async Task<string> GuardarAsync(Pedido pedido, string texto)
     {
         Directory.CreateDirectory(carpeta);
-        string archivo = Path.Combine(carpeta, $"ticket_{pedido.IdPedido:D6}.txt");
+        string archivo = RutaDe(pedido.IdPedido);
         await File.WriteAllTextAsync(archivo, texto, Encoding.UTF8);
         return archivo;
     }

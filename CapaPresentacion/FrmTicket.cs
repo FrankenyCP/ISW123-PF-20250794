@@ -20,6 +20,15 @@ public partial class FrmTicket : Form
         lblDevuelta.Text = "Devuelta: RD$ " + devuelta.ToString("N2", culturaRD);
     }
 
+    // Para ver la copia de un ticket desde Pedidos del día (sin devuelta)
+    public FrmTicket(string ticket, int idPedido) : this(ticket, 0m)
+    {
+        lblTitulo.Text = $"Ticket N.º {idPedido:D6}";
+        lblInstruccion.Text = "Copia del ticket de este pedido.";
+        lblDevuelta.Visible = false;
+        btnNuevo.Text = "Cerrar";
+    }
+
     // Al abrir, el cursor no se queda dentro del texto del ticket
     private void FrmTicket_Shown(object? sender, EventArgs e)
     {

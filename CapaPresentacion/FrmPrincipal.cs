@@ -109,7 +109,7 @@ public partial class FrmPrincipal : Form
     private void btnPedidos_Click(object? sender, EventArgs e)
     {
         SeleccionarOpcion(btnPedidos, "Pedidos del día");
-        MostrarPendiente("Pedidos del día");
+        AbrirEnArea(new FrmPedidos());
     }
 
     private void btnProductos_Click(object? sender, EventArgs e)
