@@ -17,6 +17,13 @@ internal static class Tema
     public static readonly Color Oliva = Color.FromArgb(61, 122, 82);          // disponible / conectado
     public static readonly Color Ambar = Color.FromArgb(176, 112, 24);         // por agotarse
     public static readonly Color BarraEstado = Color.FromArgb(226, 221, 213);  // StatusStrip
+    public static readonly Color FilaAlterna = Color.FromArgb(249, 247, 242);  // crema claro para las filas alternas de las tablas
+
+    // Colores del relieve hundido de los campos (como los controles clásicos de Windows, pero en tonos cálidos)
+    private static readonly Color SombraFuera = Color.FromArgb(160, 154, 144);   // línea de arriba/izquierda, por fuera
+    private static readonly Color SombraDentro = Color.FromArgb(112, 106, 98);   // línea de arriba/izquierda, por dentro
+    private static readonly Color LuzFuera = Color.White;                         // línea de abajo/derecha, por fuera
+    private static readonly Color LuzDentro = Color.FromArgb(232, 228, 220);     // línea de abajo/derecha, por dentro
 
     // Escala de la pantalla: 1.0 al 100 %, 1.25 al 125 %, 1.5 al 150 %...
     // Sirve para los controles que se crean por código, que Windows no agranda solo
@@ -31,12 +38,38 @@ internal static class Tema
     // Convierte una medida pensada al 100 % a la escala de esta pantalla. Ej.: E(100) = 125 al 125 %
     public static int E(int valor) => (int)Math.Round(valor * Escala);
 
-    // Dibuja el borde de 1px de una caja de texto: verde si tiene el foco, rojo si tiene error
+    // Dibuja el borde de una caja de texto con relieve hundido (2px con bisel), como el software clásico:
+    // sombra arriba/izquierda y luz abajo/derecha, para que el campo se vea "metido" en la pantalla.
+    // Si tiene el foco, la línea de afuera se pone verde; si tiene error, roja.
     public static void DibujarBordeCampo(Control campo, Graphics g, bool conError)
     {
-        Color color = conError ? Error : (campo.ContainsFocus ? Acento : BordeCampo);
-        using Pen lapiz = new Pen(color, 1);
-        g.DrawRectangle(lapiz, 0, 0, campo.Width - 1, campo.Height - 1);
+        int der = campo.Width - 1;
+        int abajo = campo.Height - 1;
+
+        // Línea de afuera
+        if (conError || campo.ContainsFocus)
+        {
+            using Pen marco = new Pen(conError ? Error : Acento, 1);
+            g.DrawRectangle(marco, 0, 0, der, abajo);
+        }
+        else
+        {
+            Biselar(g, 0, 0, der, abajo, SombraFuera, LuzFuera);
+        }
+
+        // Línea de adentro (siempre hundida)
+        Biselar(g, 1, 1, der - 1, abajo - 1, SombraDentro, LuzDentro);
+    }
+
+    // Una vuelta del bisel: arriba e izquierda con un color, abajo y derecha con el otro
+    private static void Biselar(Graphics g, int izq, int arriba, int der, int abajo, Color sombra, Color luz)
+    {
+        using Pen lapizSombra = new Pen(sombra, 1);
+        using Pen lapizLuz = new Pen(luz, 1);
+        g.DrawLine(lapizSombra, izq, arriba, der - 1, arriba);     // arriba
+        g.DrawLine(lapizSombra, izq, arriba, izq, abajo - 1);      // izquierda
+        g.DrawLine(lapizLuz, izq, abajo, der, abajo);              // abajo
+        g.DrawLine(lapizLuz, der, arriba, der, abajo);             // derecha
     }
 }
 

@@ -23,10 +23,7 @@ public static class Ticket
         sb.AppendLine($"Fecha:   {pedido.FechaHora.ToString("dd/MM/yyyy hh:mm tt", culturaRD)}");
         sb.AppendLine($"Cajero:  {cajero}");
 
-        string cliente = pedido.Cliente.ObtenerEtiqueta();
-        if (pedido.Cliente == TipoCliente.Estudiante && !string.IsNullOrWhiteSpace(pedido.Carnet))
-            cliente += $" (carnet {pedido.Carnet})";
-        sb.AppendLine($"Cliente: {cliente}");
+        sb.AppendLine($"Cliente: {pedido.Cliente.ObtenerEtiqueta()}");
         sb.AppendLine(linea);
 
         foreach (LineaPedido l in pedido)
@@ -79,10 +76,7 @@ public static class Ticket
         sb.AppendLine($"Ticket N.º {pedido.IdPedido:D6}");
         sb.AppendLine($"Fecha:   {pedido.FechaHora.ToString("dd/MM/yyyy hh:mm tt", culturaRD)}");
         sb.AppendLine($"Cajero:  {pedido.Cajero}");
-        string cliente = pedido.Cliente.ObtenerEtiqueta();
-        if (!string.IsNullOrWhiteSpace(pedido.Carnet))
-            cliente += $" (carnet {pedido.Carnet})";
-        sb.AppendLine($"Cliente: {cliente}");
+        sb.AppendLine($"Cliente: {pedido.Cliente.ObtenerEtiqueta()}");
         sb.AppendLine(linea);
 
         foreach (_DetallePedido d in detalles)

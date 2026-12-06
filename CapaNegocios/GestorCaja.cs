@@ -8,7 +8,7 @@ namespace CapaNegocios;
 public record ResultadoCobro(bool Exito, string Mensaje, string Ticket = "", decimal Devuelta = 0);
 
 // TODO: Arquitectura en capas - Clase de CapaNegocios; está entre FrmCaja (Presentación) y PedidoCD (Datos)
-// TODO: Reglas de negocio - RN2 porciones, RN3 cobro, RN4 estados y carnet obligatorio para estudiantes
+// TODO: Reglas de negocio - RN2 porciones, RN3 cobro y RN4 estados
 public class GestorCaja
 {
     private static readonly CultureInfo culturaRD = new CultureInfo("es-DO");
@@ -35,14 +35,11 @@ public class GestorCaja
         return menu.FindAll(p => p.Activo && p.Categoria == categoria);
     }
 
-    // RN3 y carnet: revisa el pedido antes de cobrar; devuelve el error o null si está bien
+    // RN3: revisa el pedido antes de cobrar; devuelve el error o null si está bien
     public string? ValidarCobro(Pedido pedido, decimal montoRecibido)
     {
         if (pedido.EstaVacio)
             return "El pedido está vacío: agregue por lo menos un producto.";
-
-        if (pedido.Cliente == TipoCliente.Estudiante && string.IsNullOrWhiteSpace(pedido.Carnet))
-            return "Escriba el carnet del estudiante para aplicar su descuento.";
 
         if (montoRecibido < pedido.Total)
             return $"El monto recibido no alcanza. Faltan RD$ {(pedido.Total - montoRecibido).ToString("N2", culturaRD)}.";
@@ -159,7 +156,6 @@ public class GestorCaja
         {
             IdUsuario = Sesion.IdUsuario,
             TipoCliente = (int)pedido.Cliente,
-            Carnet = pedido.Cliente == TipoCliente.Estudiante ? pedido.Carnet?.Trim() : null,
             Estado = (int)estado,
             Subtotal = pedido.Subtotal,
             Descuento = pedido.Descuento,

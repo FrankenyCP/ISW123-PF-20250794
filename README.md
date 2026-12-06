@@ -37,7 +37,7 @@ El administrador arma el menú del día (productos, porciones y combos). Las caj
 | **Inicio de sesión** | Todos | Usuario y contraseña (hash SHA-256). Bloquea la caja 1 minuto después de 3 intentos fallidos. Si la clave es temporal, obliga a cambiarla. |
 | **Principal** | Todos | Menú lateral según el rol, cambio de cajero, fecha, reloj y estado de la conexión. Atajos **F2** (pedido nuevo) y **F5** (cobrar). |
 | **Cerrar mi turno** | Todos | El cajero escribe cuánto efectivo contó; el sistema lo compara con lo que cobró en su turno y dice si cuadra, sobra o falta. Si hay diferencia, pide una nota. |
-| **Caja** | Todos | Productos por categoría, pedido con − / + / ✕, tipo de cliente y carnet, descuentos, billetes rápidos, devuelta, cobro, ticket imprimible y cancelación con motivo. Avisa cuando quedan pocas porciones. |
+| **Caja** | Todos | Productos por categoría, pedido con − / + / ✕, tipo de cliente, descuentos, billetes rápidos, devuelta, cobro, ticket imprimible y cancelación con motivo. Avisa cuando quedan pocas porciones. |
 | **Pedidos del día** | Todos | Pedidos de un día con su estado, filtro y búsqueda; marcar *Entregado* y ver o imprimir la copia del ticket. |
 | **Menú y porciones** | Administrador | Crear y editar productos, cambiar precios, reponer porciones, sacar del menú, y armar o editar combos. |
 | **Usuarios** | Administrador | Crear, editar y desactivar usuarios. La clave que pone el administrador es temporal. |
@@ -49,7 +49,7 @@ El administrador arma el menú del día (productos, porciones y combos). Las caj
 
 | | Regla | Dónde se cumple |
 |---|---|---|
-| **RN1** | Descuento según el cliente: **Estudiante 10 %** (solo con carnet), **Docente / Empleado 5 %**, Visitante 0 %. | `Pedido.PorcentajeDescuento` (switch con patrones) |
+| **RN1** | Descuento según el cliente: **Estudiante 10 %** (la cajera verifica el carnet físico), **Docente / Empleado 5 %**, Visitante 0 %. | `Pedido.PorcentajeDescuento` (switch con patrones) |
 | **RN2** | No se venden más porciones de las que quedan. Se revisa al armar el pedido y otra vez en la base al cobrar, por si otra caja vendió primero. | `Pedido.ValidarPorciones` y `PedidoCD.GuardarPagadoAsync` (`UPDATE … WHERE disponible >= @cantidad`) |
 | **RN3** | No se cobra un pedido vacío y el efectivo recibido debe cubrir el total; se calcula la devuelta. | `GestorCaja.ValidarCobro` |
 | **RN4** | Estados: **Abierto → Pagado → Entregado**, o **Abierto → Cancelado**. Solo un pedido abierto se cambia o se cancela, y cancelar exige motivo. | `Pedido.ValidarAbierto`, `GestorCaja.CancelarAsync`, `GestorPedidos.MarcarEntregadoAsync` |
@@ -57,7 +57,7 @@ El administrador arma el menú del día (productos, porciones y combos). Las caj
 
 **Reglas extra**
 
-- El carnet es obligatorio para el descuento de estudiante.
+- El descuento de estudiante se da solo si presenta su carnet en la caja; la cafetería es un concesionario y no tiene acceso al registro de la UCE, así que el sistema no guarda la matrícula.
 - Solo se paga en efectivo.
 - Solo el administrador ve *Menú y porciones*, *Usuarios* y *Cierre del día*.
 - La clave que el administrador le pone a otro usuario es **temporal**: hay que cambiarla al entrar. Así el administrador no puede entrar como un cajero sin que este se entere.
@@ -96,7 +96,7 @@ Script: [`BaseDeDatos/CafeteriaUniversitaria.sql`](BaseDeDatos/CafeteriaUniversi
 | `USUARIO` | Quién entra al sistema: rol, clave en hash SHA-256, si está activo y si su clave es temporal. |
 | `PRODUCTO` | El menú: categoría, tipo (comida preparada, empacado o combo), precio y porciones disponibles. |
 | `COMBO_DETALLE` | Qué productos lleva cada combo y cuántos. |
-| `ventas.PEDIDO` | Cada pedido: cajero, tipo de cliente, carnet, estado, subtotal, descuento, total (columna calculada), efectivo y motivo si se canceló. |
+| `ventas.PEDIDO` | Cada pedido: cajero, tipo de cliente, estado, subtotal, descuento, total (columna calculada), efectivo y motivo si se canceló. |
 | `ventas.DETALLE_PEDIDO` | Las líneas de cada pedido, con el precio del momento de la venta. |
 | `ventas.CIERRE` | Un cierre por día (`UNIQUE` en la fecha): quién lo hizo y los totales. |
 | `ventas.CUADRE` | Cada cierre de turno: el cajero, lo que dice el sistema, lo que contó y la diferencia (columna calculada). |

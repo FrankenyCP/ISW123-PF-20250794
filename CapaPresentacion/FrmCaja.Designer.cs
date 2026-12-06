@@ -29,11 +29,13 @@
         private void InitializeComponent()
         {
             pnlVenta = new Panel();
+            grpProductos = new GroupBox();
             flpProductos = new FlowLayoutPanel();
             pnlAviso = new Panel();
             lblAviso = new Label();
             flpCategorias = new FlowLayoutPanel();
             pnlPedido = new Panel();
+            grpPedido = new GroupBox();
             dgvPedido = new DataGridView();
             colProducto = new DataGridViewTextBoxColumn();
             colMenos = new DataGridViewLinkColumn();
@@ -41,12 +43,11 @@
             colMas = new DataGridViewLinkColumn();
             colImporte = new DataGridViewTextBoxColumn();
             colQuitar = new DataGridViewLinkColumn();
-            pnlCobro = new Panel();
+            pnlResumen = new Panel();
+            grpCliente = new GroupBox();
             lblCliente = new Label();
             cboCliente = new ComboBox();
-            lblCarnet = new Label();
-            pnlCarnet = new Panel();
-            txtCarnet = new TextBox();
+            grpCobro = new GroupBox();
             lblSubtotalT = new Label();
             lblSubtotal = new Label();
             lblDescuentoT = new Label();
@@ -67,119 +68,112 @@
             lblMensaje = new Label();
             btnCancelarPedido = new Button();
             btnCobrar = new Button();
-            pnlPedidoTitulo = new Panel();
             lblAtajos = new Label();
-            lblPedidoTitulo = new Label();
             pnlVenta.SuspendLayout();
+            grpProductos.SuspendLayout();
             pnlAviso.SuspendLayout();
             pnlPedido.SuspendLayout();
-            pnlCobro.SuspendLayout();
-            pnlCarnet.SuspendLayout();
-            pnlRecibido.SuspendLayout();
-            pnlPedidoTitulo.SuspendLayout();
+            grpPedido.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvPedido).BeginInit();
+            pnlResumen.SuspendLayout();
+            grpCliente.SuspendLayout();
+            grpCobro.SuspendLayout();
+            pnlRecibido.SuspendLayout();
             SuspendLayout();
             // 
             // pnlVenta
             // 
             pnlVenta.BackColor = Color.FromArgb(244, 242, 237);
-            pnlVenta.Controls.Add(flpProductos);
+            pnlVenta.Controls.Add(grpProductos);
             pnlVenta.Controls.Add(pnlAviso);
             pnlVenta.Controls.Add(flpCategorias);
             pnlVenta.Dock = DockStyle.Fill;
             pnlVenta.Location = new Point(0, 0);
             pnlVenta.Name = "pnlVenta";
-            pnlVenta.Size = new Size(720, 760);
+            pnlVenta.Padding = new Padding(12, 10, 6, 10);
+            pnlVenta.Size = new Size(700, 760);
             pnlVenta.TabIndex = 0;
             // 
-            // flpCategorias
+            // grpProductos
             // 
-            flpCategorias.Dock = DockStyle.Top;
-            flpCategorias.Location = new Point(0, 0);
-            flpCategorias.Name = "flpCategorias";
-            flpCategorias.Padding = new Padding(20, 14, 20, 0);
-            flpCategorias.Size = new Size(720, 64);
-            flpCategorias.TabIndex = 0;
-            flpCategorias.WrapContents = false;
+            grpProductos.Controls.Add(flpProductos);
+            grpProductos.Dock = DockStyle.Fill;
+            grpProductos.Font = new Font("Segoe UI Semibold", 9.75F);
+            grpProductos.ForeColor = Color.FromArgb(30, 28, 26);
+            grpProductos.Location = new Point(12, 54);
+            grpProductos.Name = "grpProductos";
+            grpProductos.Padding = new Padding(8, 6, 4, 8);
+            grpProductos.Size = new Size(682, 652);
+            grpProductos.TabIndex = 1;
+            grpProductos.TabStop = false;
+            grpProductos.Text = "Productos";
             // 
             // flpProductos
             // 
             flpProductos.AutoScroll = true;
             flpProductos.Dock = DockStyle.Fill;
-            flpProductos.Location = new Point(0, 64);
+            flpProductos.Font = new Font("Segoe UI", 9F);
+            flpProductos.Location = new Point(8, 28);
             flpProductos.Name = "flpProductos";
-            flpProductos.Padding = new Padding(20, 6, 8, 20);
-            flpProductos.Size = new Size(720, 652);
-            flpProductos.TabIndex = 1;
+            flpProductos.Size = new Size(670, 616);
+            flpProductos.TabIndex = 0;
             // 
             // pnlAviso
             // 
             pnlAviso.BackColor = Color.FromArgb(252, 243, 226);
             pnlAviso.Controls.Add(lblAviso);
             pnlAviso.Dock = DockStyle.Bottom;
-            pnlAviso.Location = new Point(0, 716);
+            pnlAviso.Location = new Point(12, 706);
             pnlAviso.Name = "pnlAviso";
-            pnlAviso.Size = new Size(720, 44);
+            pnlAviso.Size = new Size(682, 44);
             pnlAviso.TabIndex = 2;
             pnlAviso.Visible = false;
             // 
             // lblAviso
             // 
             lblAviso.AutoSize = true;
-            lblAviso.Font = new Font("Segoe UI Semibold", 9.5F);
+            lblAviso.Font = new Font("Segoe UI Semibold", 9F);
             lblAviso.ForeColor = Color.FromArgb(176, 112, 24);
-            lblAviso.Location = new Point(20, 12);
+            lblAviso.Location = new Point(12, 12);
             lblAviso.Name = "lblAviso";
-            lblAviso.Size = new Size(60, 21);
+            lblAviso.Size = new Size(46, 20);
             lblAviso.TabIndex = 0;
             lblAviso.Text = "Aviso";
             // 
+            // flpCategorias
+            // 
+            flpCategorias.Dock = DockStyle.Top;
+            flpCategorias.Location = new Point(12, 10);
+            flpCategorias.Name = "flpCategorias";
+            flpCategorias.Size = new Size(682, 44);
+            flpCategorias.TabIndex = 0;
+            flpCategorias.WrapContents = false;
+            // 
             // pnlPedido
             // 
-            pnlPedido.BackColor = Color.White;
-            pnlPedido.Controls.Add(dgvPedido);
-            pnlPedido.Controls.Add(pnlCobro);
-            pnlPedido.Controls.Add(pnlPedidoTitulo);
+            pnlPedido.BackColor = Color.FromArgb(244, 242, 237);
+            pnlPedido.Controls.Add(grpPedido);
+            pnlPedido.Controls.Add(pnlResumen);
             pnlPedido.Dock = DockStyle.Right;
-            pnlPedido.Location = new Point(720, 0);
+            pnlPedido.Location = new Point(700, 0);
             pnlPedido.Name = "pnlPedido";
-            pnlPedido.Padding = new Padding(20, 8, 20, 14);
-            pnlPedido.Size = new Size(420, 760);
+            pnlPedido.Padding = new Padding(6, 10, 12, 10);
+            pnlPedido.Size = new Size(440, 760);
             pnlPedido.TabIndex = 1;
-            pnlPedido.Paint += pnlPedido_Paint;
             // 
-            // pnlPedidoTitulo
+            // grpPedido
             // 
-            pnlPedidoTitulo.Controls.Add(lblAtajos);
-            pnlPedidoTitulo.Controls.Add(lblPedidoTitulo);
-            pnlPedidoTitulo.Dock = DockStyle.Top;
-            pnlPedidoTitulo.Location = new Point(20, 8);
-            pnlPedidoTitulo.Name = "pnlPedidoTitulo";
-            pnlPedidoTitulo.Size = new Size(380, 52);
-            pnlPedidoTitulo.TabIndex = 0;
-            // 
-            // lblPedidoTitulo
-            // 
-            lblPedidoTitulo.AutoSize = true;
-            lblPedidoTitulo.Font = new Font("Segoe UI Semibold", 13F);
-            lblPedidoTitulo.ForeColor = Color.FromArgb(30, 28, 26);
-            lblPedidoTitulo.Location = new Point(0, 10);
-            lblPedidoTitulo.Name = "lblPedidoTitulo";
-            lblPedidoTitulo.Size = new Size(140, 30);
-            lblPedidoTitulo.TabIndex = 0;
-            lblPedidoTitulo.Text = "Pedido nuevo";
-            // 
-            // lblAtajos
-            // 
-            lblAtajos.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblAtajos.Font = new Font("Segoe UI", 8.5F);
-            lblAtajos.ForeColor = Color.FromArgb(120, 114, 106);
-            lblAtajos.Location = new Point(200, 16);
-            lblAtajos.Name = "lblAtajos";
-            lblAtajos.Size = new Size(180, 20);
-            lblAtajos.TabIndex = 1;
-            lblAtajos.Text = "F2 nuevo  ·  F5 cobrar";
-            lblAtajos.TextAlign = ContentAlignment.MiddleRight;
+            grpPedido.Controls.Add(dgvPedido);
+            grpPedido.Dock = DockStyle.Fill;
+            grpPedido.Font = new Font("Segoe UI Semibold", 9.75F);
+            grpPedido.ForeColor = Color.FromArgb(30, 28, 26);
+            grpPedido.Location = new Point(6, 10);
+            grpPedido.Name = "grpPedido";
+            grpPedido.Padding = new Padding(8, 6, 8, 8);
+            grpPedido.Size = new Size(422, 250);
+            grpPedido.TabIndex = 0;
+            grpPedido.TabStop = false;
+            grpPedido.Text = "Pedido nuevo";
             // 
             // dgvPedido
             // 
@@ -188,25 +182,27 @@
             dgvPedido.AllowUserToResizeRows = false;
             dgvPedido.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvPedido.BackgroundColor = Color.White;
-            dgvPedido.BorderStyle = BorderStyle.None;
-            dgvPedido.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            dgvPedido.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dgvPedido.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            dgvPedido.ColumnHeadersHeight = 29;
             dgvPedido.Columns.AddRange(new DataGridViewColumn[] { colProducto, colMenos, colCantidad, colMas, colImporte, colQuitar });
             dgvPedido.Dock = DockStyle.Fill;
-            dgvPedido.Location = new Point(20, 60);
+            dgvPedido.Font = new Font("Segoe UI", 9F);
+            dgvPedido.Location = new Point(8, 28);
             dgvPedido.MultiSelect = false;
             dgvPedido.Name = "dgvPedido";
             dgvPedido.ReadOnly = true;
             dgvPedido.RowHeadersVisible = false;
+            dgvPedido.RowHeadersWidth = 51;
             dgvPedido.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvPedido.Size = new Size(380, 246);
-            dgvPedido.TabIndex = 1;
+            dgvPedido.Size = new Size(406, 214);
+            dgvPedido.TabIndex = 0;
             dgvPedido.CellContentClick += dgvPedido_CellContentClick;
             // 
             // colProducto
             // 
             colProducto.FillWeight = 46F;
             colProducto.HeaderText = "Producto";
+            colProducto.MinimumWidth = 6;
             colProducto.Name = "colProducto";
             colProducto.ReadOnly = true;
             colProducto.SortMode = DataGridViewColumnSortMode.NotSortable;
@@ -218,9 +214,9 @@
             colMenos.HeaderText = "";
             colMenos.LinkBehavior = LinkBehavior.NeverUnderline;
             colMenos.LinkColor = Color.DarkGreen;
+            colMenos.MinimumWidth = 6;
             colMenos.Name = "colMenos";
             colMenos.ReadOnly = true;
-            colMenos.SortMode = DataGridViewColumnSortMode.NotSortable;
             colMenos.Text = "−";
             colMenos.TrackVisitedState = false;
             colMenos.UseColumnTextForLinkValue = true;
@@ -229,6 +225,7 @@
             // 
             colCantidad.FillWeight = 9F;
             colCantidad.HeaderText = "Cant";
+            colCantidad.MinimumWidth = 6;
             colCantidad.Name = "colCantidad";
             colCantidad.ReadOnly = true;
             colCantidad.SortMode = DataGridViewColumnSortMode.NotSortable;
@@ -240,9 +237,9 @@
             colMas.HeaderText = "";
             colMas.LinkBehavior = LinkBehavior.NeverUnderline;
             colMas.LinkColor = Color.DarkGreen;
+            colMas.MinimumWidth = 6;
             colMas.Name = "colMas";
             colMas.ReadOnly = true;
-            colMas.SortMode = DataGridViewColumnSortMode.NotSortable;
             colMas.Text = "+";
             colMas.TrackVisitedState = false;
             colMas.UseColumnTextForLinkValue = true;
@@ -251,6 +248,7 @@
             // 
             colImporte.FillWeight = 22F;
             colImporte.HeaderText = "Importe";
+            colImporte.MinimumWidth = 6;
             colImporte.Name = "colImporte";
             colImporte.ReadOnly = true;
             colImporte.SortMode = DataGridViewColumnSortMode.NotSortable;
@@ -262,197 +260,194 @@
             colQuitar.HeaderText = "";
             colQuitar.LinkBehavior = LinkBehavior.NeverUnderline;
             colQuitar.LinkColor = Color.FromArgb(184, 58, 58);
+            colQuitar.MinimumWidth = 6;
             colQuitar.Name = "colQuitar";
             colQuitar.ReadOnly = true;
-            colQuitar.SortMode = DataGridViewColumnSortMode.NotSortable;
             colQuitar.Text = "✕";
             colQuitar.TrackVisitedState = false;
             colQuitar.UseColumnTextForLinkValue = true;
             // 
-            // pnlCobro
+            // pnlResumen
             // 
-            pnlCobro.Controls.Add(btnCobrar);
-            pnlCobro.Controls.Add(btnCancelarPedido);
-            pnlCobro.Controls.Add(lblMensaje);
-            pnlCobro.Controls.Add(lblDevuelta);
-            pnlCobro.Controls.Add(lblDevueltaT);
-            pnlCobro.Controls.Add(btn2000);
-            pnlCobro.Controls.Add(btn1000);
-            pnlCobro.Controls.Add(btn500);
-            pnlCobro.Controls.Add(btn200);
-            pnlCobro.Controls.Add(btn100);
-            pnlCobro.Controls.Add(btnExacto);
-            pnlCobro.Controls.Add(pnlRecibido);
-            pnlCobro.Controls.Add(lblRecibidoT);
-            pnlCobro.Controls.Add(lblTotal);
-            pnlCobro.Controls.Add(lblTotalT);
-            pnlCobro.Controls.Add(lblDescuento);
-            pnlCobro.Controls.Add(lblDescuentoT);
-            pnlCobro.Controls.Add(lblSubtotal);
-            pnlCobro.Controls.Add(lblSubtotalT);
-            pnlCobro.Controls.Add(pnlCarnet);
-            pnlCobro.Controls.Add(lblCarnet);
-            pnlCobro.Controls.Add(cboCliente);
-            pnlCobro.Controls.Add(lblCliente);
-            pnlCobro.Dock = DockStyle.Bottom;
-            pnlCobro.Location = new Point(20, 306);
-            pnlCobro.Name = "pnlCobro";
-            pnlCobro.Size = new Size(380, 440);
-            pnlCobro.TabIndex = 2;
-            pnlCobro.Paint += pnlCobro_Paint;
+            pnlResumen.Controls.Add(grpCliente);
+            pnlResumen.Controls.Add(grpCobro);
+            pnlResumen.Controls.Add(btnCancelarPedido);
+            pnlResumen.Controls.Add(btnCobrar);
+            pnlResumen.Controls.Add(lblAtajos);
+            pnlResumen.Dock = DockStyle.Bottom;
+            pnlResumen.Location = new Point(6, 260);
+            pnlResumen.Name = "pnlResumen";
+            pnlResumen.Size = new Size(422, 490);
+            pnlResumen.TabIndex = 1;
+            // 
+            // grpCliente
+            // 
+            grpCliente.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            grpCliente.Controls.Add(lblCliente);
+            grpCliente.Controls.Add(cboCliente);
+            grpCliente.Font = new Font("Segoe UI Semibold", 9.75F);
+            grpCliente.ForeColor = Color.FromArgb(30, 28, 26);
+            grpCliente.Location = new Point(0, 8);
+            grpCliente.Name = "grpCliente";
+            grpCliente.Size = new Size(420, 62);
+            grpCliente.TabIndex = 0;
+            grpCliente.TabStop = false;
+            grpCliente.Text = "Cliente";
             // 
             // lblCliente
             // 
-            lblCliente.Font = new Font("Segoe UI Semibold", 9F);
+            lblCliente.Font = new Font("Segoe UI", 9F);
             lblCliente.ForeColor = Color.FromArgb(30, 28, 26);
-            lblCliente.Location = new Point(0, 12);
+            lblCliente.Location = new Point(12, 24);
             lblCliente.Name = "lblCliente";
-            lblCliente.Size = new Size(84, 26);
+            lblCliente.Size = new Size(112, 28);
             lblCliente.TabIndex = 0;
-            lblCliente.Text = "Cliente";
+            lblCliente.Text = "Tipo de cliente:";
             lblCliente.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // cboCliente
             // 
+            cboCliente.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             cboCliente.Cursor = Cursors.Hand;
             cboCliente.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboCliente.FlatStyle = FlatStyle.Flat;
             cboCliente.Font = new Font("Segoe UI", 9.5F);
             cboCliente.ForeColor = Color.FromArgb(30, 28, 26);
             cboCliente.FormattingEnabled = true;
-            cboCliente.Location = new Point(90, 10);
+            cboCliente.Location = new Point(128, 24);
             cboCliente.Name = "cboCliente";
-            cboCliente.Size = new Size(290, 29);
+            cboCliente.Size = new Size(282, 29);
             cboCliente.TabIndex = 0;
-            cboCliente.Format += cboCliente_Format;
             cboCliente.SelectedIndexChanged += cboCliente_SelectedIndexChanged;
+            cboCliente.Format += cboCliente_Format;
             // 
-            // lblCarnet
+            // grpCobro
             // 
-            lblCarnet.Font = new Font("Segoe UI Semibold", 9F);
-            lblCarnet.ForeColor = Color.FromArgb(30, 28, 26);
-            lblCarnet.Location = new Point(0, 56);
-            lblCarnet.Name = "lblCarnet";
-            lblCarnet.Size = new Size(84, 26);
-            lblCarnet.TabIndex = 0;
-            lblCarnet.Text = "Carnet";
-            lblCarnet.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // pnlCarnet
-            // 
-            pnlCarnet.BackColor = Color.White;
-            pnlCarnet.Controls.Add(txtCarnet);
-            pnlCarnet.Location = new Point(90, 50);
-            pnlCarnet.Name = "pnlCarnet";
-            pnlCarnet.Padding = new Padding(9, 8, 9, 8);
-            pnlCarnet.Size = new Size(290, 40);
-            pnlCarnet.TabIndex = 1;
-            pnlCarnet.Click += pnlCampo_Click;
-            pnlCarnet.Paint += pnlCampo_Paint;
-            // 
-            // txtCarnet
-            // 
-            txtCarnet.BackColor = Color.White;
-            txtCarnet.BorderStyle = BorderStyle.None;
-            txtCarnet.Dock = DockStyle.Fill;
-            txtCarnet.Font = new Font("Segoe UI", 9.5F);
-            txtCarnet.ForeColor = Color.FromArgb(30, 28, 26);
-            txtCarnet.Location = new Point(9, 8);
-            txtCarnet.MaxLength = 20;
-            txtCarnet.Name = "txtCarnet";
-            txtCarnet.PlaceholderText = "Matrícula del estudiante";
-            txtCarnet.Size = new Size(272, 22);
-            txtCarnet.TabIndex = 0;
-            txtCarnet.TextChanged += txtCarnet_TextChanged;
-            txtCarnet.Enter += txtCampo_FocoCambio;
-            txtCarnet.Leave += txtCampo_FocoCambio;
+            grpCobro.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            grpCobro.Controls.Add(lblSubtotalT);
+            grpCobro.Controls.Add(lblSubtotal);
+            grpCobro.Controls.Add(lblDescuentoT);
+            grpCobro.Controls.Add(lblDescuento);
+            grpCobro.Controls.Add(lblTotalT);
+            grpCobro.Controls.Add(lblTotal);
+            grpCobro.Controls.Add(lblRecibidoT);
+            grpCobro.Controls.Add(pnlRecibido);
+            grpCobro.Controls.Add(btnExacto);
+            grpCobro.Controls.Add(btn100);
+            grpCobro.Controls.Add(btn200);
+            grpCobro.Controls.Add(btn500);
+            grpCobro.Controls.Add(btn1000);
+            grpCobro.Controls.Add(btn2000);
+            grpCobro.Controls.Add(lblDevueltaT);
+            grpCobro.Controls.Add(lblDevuelta);
+            grpCobro.Controls.Add(lblMensaje);
+            grpCobro.Font = new Font("Segoe UI Semibold", 9.75F);
+            grpCobro.ForeColor = Color.FromArgb(30, 28, 26);
+            grpCobro.Location = new Point(0, 78);
+            grpCobro.Name = "grpCobro";
+            grpCobro.Size = new Size(420, 334);
+            grpCobro.TabIndex = 1;
+            grpCobro.TabStop = false;
+            grpCobro.Text = "Cobro (RD$)";
             // 
             // lblSubtotalT
             // 
-            lblSubtotalT.Font = new Font("Segoe UI", 9.5F);
+            lblSubtotalT.Font = new Font("Segoe UI", 9F);
             lblSubtotalT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblSubtotalT.Location = new Point(0, 100);
+            lblSubtotalT.Location = new Point(12, 28);
             lblSubtotalT.Name = "lblSubtotalT";
-            lblSubtotalT.Size = new Size(180, 24);
+            lblSubtotalT.Size = new Size(200, 26);
             lblSubtotalT.TabIndex = 0;
-            lblSubtotalT.Text = "Subtotal";
+            lblSubtotalT.Text = "Subtotal:";
             lblSubtotalT.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblSubtotal
             // 
-            lblSubtotal.Font = new Font("Consolas", 10.5F);
+            lblSubtotal.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblSubtotal.BackColor = Color.White;
+            lblSubtotal.Font = new Font("Consolas", 10.5F, FontStyle.Bold);
             lblSubtotal.ForeColor = Color.FromArgb(30, 28, 26);
-            lblSubtotal.Location = new Point(180, 100);
+            lblSubtotal.Location = new Point(234, 26);
             lblSubtotal.Name = "lblSubtotal";
-            lblSubtotal.Size = new Size(200, 24);
+            lblSubtotal.Padding = new Padding(0, 0, 8, 0);
+            lblSubtotal.Size = new Size(176, 28);
             lblSubtotal.TabIndex = 0;
-            lblSubtotal.Text = "RD$ 0.00";
+            lblSubtotal.Text = "0.00";
             lblSubtotal.TextAlign = ContentAlignment.MiddleRight;
+            lblSubtotal.Paint += lblValor_Paint;
             // 
             // lblDescuentoT
             // 
-            lblDescuentoT.Font = new Font("Segoe UI", 9.5F);
+            lblDescuentoT.Font = new Font("Segoe UI", 9F);
             lblDescuentoT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblDescuentoT.Location = new Point(0, 126);
+            lblDescuentoT.Location = new Point(12, 60);
             lblDescuentoT.Name = "lblDescuentoT";
-            lblDescuentoT.Size = new Size(180, 24);
+            lblDescuentoT.Size = new Size(216, 26);
             lblDescuentoT.TabIndex = 0;
-            lblDescuentoT.Text = "Descuento";
+            lblDescuentoT.Text = "Descuento:";
             lblDescuentoT.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblDescuento
             // 
-            lblDescuento.Font = new Font("Consolas", 10.5F);
-            lblDescuento.ForeColor = Color.FromArgb(30, 28, 26);
-            lblDescuento.Location = new Point(180, 126);
+            lblDescuento.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblDescuento.BackColor = Color.White;
+            lblDescuento.Font = new Font("Consolas", 10.5F, FontStyle.Bold);
+            lblDescuento.ForeColor = Color.FromArgb(184, 58, 58);
+            lblDescuento.Location = new Point(234, 58);
             lblDescuento.Name = "lblDescuento";
-            lblDescuento.Size = new Size(200, 24);
+            lblDescuento.Padding = new Padding(0, 0, 8, 0);
+            lblDescuento.Size = new Size(176, 28);
             lblDescuento.TabIndex = 0;
-            lblDescuento.Text = "- RD$ 0.00";
+            lblDescuento.Text = "- 0.00";
             lblDescuento.TextAlign = ContentAlignment.MiddleRight;
+            lblDescuento.Paint += lblValor_Paint;
             // 
             // lblTotalT
             // 
-            lblTotalT.Font = new Font("Segoe UI Semibold", 14F);
+            lblTotalT.Font = new Font("Segoe UI Semibold", 13F);
             lblTotalT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblTotalT.Location = new Point(0, 162);
+            lblTotalT.Location = new Point(12, 98);
             lblTotalT.Name = "lblTotalT";
-            lblTotalT.Size = new Size(120, 34);
+            lblTotalT.Size = new Size(120, 32);
             lblTotalT.TabIndex = 0;
-            lblTotalT.Text = "TOTAL";
+            lblTotalT.Text = "TOTAL:";
             lblTotalT.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblTotal
             // 
-            lblTotal.Font = new Font("Consolas", 18F, FontStyle.Bold);
+            lblTotal.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblTotal.BackColor = Color.White;
+            lblTotal.Font = new Font("Consolas", 17F, FontStyle.Bold);
             lblTotal.ForeColor = Color.DarkGreen;
-            lblTotal.Location = new Point(120, 156);
+            lblTotal.Location = new Point(194, 92);
             lblTotal.Name = "lblTotal";
-            lblTotal.Size = new Size(260, 44);
+            lblTotal.Padding = new Padding(0, 0, 8, 0);
+            lblTotal.Size = new Size(216, 42);
             lblTotal.TabIndex = 0;
-            lblTotal.Text = "RD$ 0.00";
+            lblTotal.Text = "0.00";
             lblTotal.TextAlign = ContentAlignment.MiddleRight;
+            lblTotal.Paint += lblValor_Paint;
             // 
             // lblRecibidoT
             // 
-            lblRecibidoT.Font = new Font("Segoe UI Semibold", 9F);
+            lblRecibidoT.Font = new Font("Segoe UI", 9F);
             lblRecibidoT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblRecibidoT.Location = new Point(0, 214);
+            lblRecibidoT.Location = new Point(12, 146);
             lblRecibidoT.Name = "lblRecibidoT";
-            lblRecibidoT.Size = new Size(180, 26);
+            lblRecibidoT.Size = new Size(200, 28);
             lblRecibidoT.TabIndex = 0;
-            lblRecibidoT.Text = "Recibido (RD$)";
+            lblRecibidoT.Text = "Recibido:";
             lblRecibidoT.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // pnlRecibido
             // 
+            pnlRecibido.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             pnlRecibido.BackColor = Color.White;
             pnlRecibido.Controls.Add(txtRecibido);
-            pnlRecibido.Location = new Point(190, 207);
+            pnlRecibido.Location = new Point(234, 142);
             pnlRecibido.Name = "pnlRecibido";
-            pnlRecibido.Padding = new Padding(9, 8, 9, 8);
-            pnlRecibido.Size = new Size(190, 40);
-            pnlRecibido.TabIndex = 2;
+            pnlRecibido.Padding = new Padding(8, 6, 8, 4);
+            pnlRecibido.Size = new Size(176, 34);
+            pnlRecibido.TabIndex = 0;
             pnlRecibido.Click += pnlCampo_Click;
             pnlRecibido.Paint += pnlCampo_Paint;
             // 
@@ -461,19 +456,19 @@
             txtRecibido.BackColor = Color.White;
             txtRecibido.BorderStyle = BorderStyle.None;
             txtRecibido.Dock = DockStyle.Fill;
-            txtRecibido.Font = new Font("Consolas", 12F);
+            txtRecibido.Font = new Font("Consolas", 10.5F, FontStyle.Bold);
             txtRecibido.ForeColor = Color.FromArgb(30, 28, 26);
-            txtRecibido.Location = new Point(9, 8);
+            txtRecibido.Location = new Point(8, 6);
             txtRecibido.MaxLength = 12;
             txtRecibido.Name = "txtRecibido";
             txtRecibido.PlaceholderText = "0.00";
-            txtRecibido.Size = new Size(172, 22);
+            txtRecibido.Size = new Size(160, 21);
             txtRecibido.TabIndex = 0;
             txtRecibido.TextAlign = HorizontalAlignment.Right;
             txtRecibido.TextChanged += txtRecibido_TextChanged;
             txtRecibido.Enter += txtCampo_FocoCambio;
-            txtRecibido.Leave += txtCampo_FocoCambio;
             txtRecibido.KeyPress += txtRecibido_KeyPress;
+            txtRecibido.Leave += txtCampo_FocoCambio;
             // 
             // btnExacto
             // 
@@ -485,10 +480,10 @@
             btnExacto.FlatStyle = FlatStyle.Flat;
             btnExacto.Font = new Font("Segoe UI Semibold", 9F);
             btnExacto.ForeColor = Color.FromArgb(30, 28, 26);
-            btnExacto.Location = new Point(0, 256);
+            btnExacto.Location = new Point(12, 186);
             btnExacto.Name = "btnExacto";
-            btnExacto.Size = new Size(124, 32);
-            btnExacto.TabIndex = 3;
+            btnExacto.Size = new Size(128, 30);
+            btnExacto.TabIndex = 1;
             btnExacto.Tag = "0";
             btnExacto.Text = "Exacto";
             btnExacto.UseVisualStyleBackColor = false;
@@ -504,10 +499,10 @@
             btn100.FlatStyle = FlatStyle.Flat;
             btn100.Font = new Font("Consolas", 10F);
             btn100.ForeColor = Color.FromArgb(30, 28, 26);
-            btn100.Location = new Point(128, 256);
+            btn100.Location = new Point(146, 186);
             btn100.Name = "btn100";
-            btn100.Size = new Size(124, 32);
-            btn100.TabIndex = 4;
+            btn100.Size = new Size(128, 30);
+            btn100.TabIndex = 2;
             btn100.Tag = "100";
             btn100.Text = "100";
             btn100.UseVisualStyleBackColor = false;
@@ -523,10 +518,10 @@
             btn200.FlatStyle = FlatStyle.Flat;
             btn200.Font = new Font("Consolas", 10F);
             btn200.ForeColor = Color.FromArgb(30, 28, 26);
-            btn200.Location = new Point(256, 256);
+            btn200.Location = new Point(280, 186);
             btn200.Name = "btn200";
-            btn200.Size = new Size(124, 32);
-            btn200.TabIndex = 5;
+            btn200.Size = new Size(128, 30);
+            btn200.TabIndex = 3;
             btn200.Tag = "200";
             btn200.Text = "200";
             btn200.UseVisualStyleBackColor = false;
@@ -542,10 +537,10 @@
             btn500.FlatStyle = FlatStyle.Flat;
             btn500.Font = new Font("Consolas", 10F);
             btn500.ForeColor = Color.FromArgb(30, 28, 26);
-            btn500.Location = new Point(0, 292);
+            btn500.Location = new Point(12, 220);
             btn500.Name = "btn500";
-            btn500.Size = new Size(124, 32);
-            btn500.TabIndex = 6;
+            btn500.Size = new Size(128, 30);
+            btn500.TabIndex = 4;
             btn500.Tag = "500";
             btn500.Text = "500";
             btn500.UseVisualStyleBackColor = false;
@@ -561,10 +556,10 @@
             btn1000.FlatStyle = FlatStyle.Flat;
             btn1000.Font = new Font("Consolas", 10F);
             btn1000.ForeColor = Color.FromArgb(30, 28, 26);
-            btn1000.Location = new Point(128, 292);
+            btn1000.Location = new Point(146, 220);
             btn1000.Name = "btn1000";
-            btn1000.Size = new Size(124, 32);
-            btn1000.TabIndex = 7;
+            btn1000.Size = new Size(128, 30);
+            btn1000.TabIndex = 5;
             btn1000.Tag = "1000";
             btn1000.Text = "1,000";
             btn1000.UseVisualStyleBackColor = false;
@@ -580,10 +575,10 @@
             btn2000.FlatStyle = FlatStyle.Flat;
             btn2000.Font = new Font("Consolas", 10F);
             btn2000.ForeColor = Color.FromArgb(30, 28, 26);
-            btn2000.Location = new Point(256, 292);
+            btn2000.Location = new Point(280, 220);
             btn2000.Name = "btn2000";
-            btn2000.Size = new Size(124, 32);
-            btn2000.TabIndex = 8;
+            btn2000.Size = new Size(128, 30);
+            btn2000.TabIndex = 6;
             btn2000.Tag = "2000";
             btn2000.Text = "2,000";
             btn2000.UseVisualStyleBackColor = false;
@@ -593,33 +588,37 @@
             // 
             lblDevueltaT.Font = new Font("Segoe UI Semibold", 10F);
             lblDevueltaT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblDevueltaT.Location = new Point(0, 334);
+            lblDevueltaT.Location = new Point(12, 262);
             lblDevueltaT.Name = "lblDevueltaT";
-            lblDevueltaT.Size = new Size(180, 28);
+            lblDevueltaT.Size = new Size(170, 30);
             lblDevueltaT.TabIndex = 0;
-            lblDevueltaT.Text = "Devuelta";
+            lblDevueltaT.Text = "Devuelta:";
             lblDevueltaT.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblDevuelta
             // 
+            lblDevuelta.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblDevuelta.BackColor = Color.White;
             lblDevuelta.Font = new Font("Consolas", 12F, FontStyle.Bold);
             lblDevuelta.ForeColor = Color.FromArgb(30, 28, 26);
-            lblDevuelta.Location = new Point(180, 334);
+            lblDevuelta.Location = new Point(194, 258);
             lblDevuelta.Name = "lblDevuelta";
-            lblDevuelta.Size = new Size(200, 28);
+            lblDevuelta.Padding = new Padding(0, 0, 8, 0);
+            lblDevuelta.Size = new Size(216, 36);
             lblDevuelta.TabIndex = 0;
-            lblDevuelta.Text = "RD$ 0.00";
+            lblDevuelta.Text = "0.00";
             lblDevuelta.TextAlign = ContentAlignment.MiddleRight;
+            lblDevuelta.Paint += lblValor_Paint;
             // 
             // lblMensaje
             // 
+            lblMensaje.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblMensaje.Font = new Font("Segoe UI", 8.5F);
             lblMensaje.ForeColor = Color.FromArgb(184, 58, 58);
-            lblMensaje.Location = new Point(0, 366);
+            lblMensaje.Location = new Point(12, 296);
             lblMensaje.Name = "lblMensaje";
-            lblMensaje.Size = new Size(380, 22);
+            lblMensaje.Size = new Size(398, 32);
             lblMensaje.TabIndex = 0;
-            lblMensaje.Text = "";
             lblMensaje.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // btnCancelarPedido
@@ -632,16 +631,17 @@
             btnCancelarPedido.FlatStyle = FlatStyle.Flat;
             btnCancelarPedido.Font = new Font("Segoe UI", 9.5F);
             btnCancelarPedido.ForeColor = Color.FromArgb(184, 58, 58);
-            btnCancelarPedido.Location = new Point(0, 392);
+            btnCancelarPedido.Location = new Point(0, 420);
             btnCancelarPedido.Name = "btnCancelarPedido";
-            btnCancelarPedido.Size = new Size(150, 46);
-            btnCancelarPedido.TabIndex = 10;
+            btnCancelarPedido.Size = new Size(160, 44);
+            btnCancelarPedido.TabIndex = 3;
             btnCancelarPedido.Text = "Cancelar pedido";
             btnCancelarPedido.UseVisualStyleBackColor = false;
             btnCancelarPedido.Click += btnCancelarPedido_Click;
             // 
             // btnCobrar
             // 
+            btnCobrar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             btnCobrar.BackColor = Color.DarkGreen;
             btnCobrar.Cursor = Cursors.Hand;
             btnCobrar.FlatAppearance.BorderSize = 0;
@@ -650,19 +650,31 @@
             btnCobrar.FlatStyle = FlatStyle.Flat;
             btnCobrar.Font = new Font("Segoe UI Semibold", 11F);
             btnCobrar.ForeColor = Color.White;
-            btnCobrar.Location = new Point(160, 392);
+            btnCobrar.Location = new Point(168, 420);
             btnCobrar.Name = "btnCobrar";
-            btnCobrar.Size = new Size(220, 46);
-            btnCobrar.TabIndex = 9;
+            btnCobrar.Size = new Size(252, 44);
+            btnCobrar.TabIndex = 2;
             btnCobrar.Text = "COBRAR  (F5)";
             btnCobrar.UseVisualStyleBackColor = false;
             btnCobrar.Click += btnCobrar_Click;
+            // 
+            // lblAtajos
+            // 
+            lblAtajos.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblAtajos.Font = new Font("Segoe UI", 8.25F);
+            lblAtajos.ForeColor = Color.FromArgb(120, 114, 106);
+            lblAtajos.Location = new Point(0, 466);
+            lblAtajos.Name = "lblAtajos";
+            lblAtajos.Size = new Size(420, 22);
+            lblAtajos.TabIndex = 0;
+            lblAtajos.Text = "F2 pedido nuevo  ·  F5 cobrar";
+            lblAtajos.TextAlign = ContentAlignment.MiddleRight;
             // 
             // FrmCaja
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.White;
+            BackColor = Color.FromArgb(244, 242, 237);
             ClientSize = new Size(1140, 760);
             Controls.Add(pnlVenta);
             Controls.Add(pnlPedido);
@@ -672,28 +684,30 @@
             Text = "Caja";
             Load += FrmCaja_Load;
             pnlVenta.ResumeLayout(false);
+            grpProductos.ResumeLayout(false);
             pnlAviso.ResumeLayout(false);
             pnlAviso.PerformLayout();
             pnlPedido.ResumeLayout(false);
-            pnlCobro.ResumeLayout(false);
-            pnlCarnet.ResumeLayout(false);
-            pnlCarnet.PerformLayout();
+            grpPedido.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvPedido).EndInit();
+            pnlResumen.ResumeLayout(false);
+            grpCliente.ResumeLayout(false);
+            grpCobro.ResumeLayout(false);
             pnlRecibido.ResumeLayout(false);
             pnlRecibido.PerformLayout();
-            pnlPedidoTitulo.ResumeLayout(false);
-            pnlPedidoTitulo.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)dgvPedido).EndInit();
             ResumeLayout(false);
         }
 
         #endregion
 
         private Panel pnlVenta;
+        private GroupBox grpProductos;
         private FlowLayoutPanel flpProductos;
         private Panel pnlAviso;
         private Label lblAviso;
         private FlowLayoutPanel flpCategorias;
         private Panel pnlPedido;
+        private GroupBox grpPedido;
         private DataGridView dgvPedido;
         private DataGridViewTextBoxColumn colProducto;
         private DataGridViewLinkColumn colMenos;
@@ -701,12 +715,11 @@
         private DataGridViewLinkColumn colMas;
         private DataGridViewTextBoxColumn colImporte;
         private DataGridViewLinkColumn colQuitar;
-        private Panel pnlCobro;
+        private Panel pnlResumen;
+        private GroupBox grpCliente;
         private Label lblCliente;
         private ComboBox cboCliente;
-        private Label lblCarnet;
-        private Panel pnlCarnet;
-        private TextBox txtCarnet;
+        private GroupBox grpCobro;
         private Label lblSubtotalT;
         private Label lblSubtotal;
         private Label lblDescuentoT;
@@ -727,8 +740,6 @@
         private Label lblMensaje;
         private Button btnCancelarPedido;
         private Button btnCobrar;
-        private Panel pnlPedidoTitulo;
         private Label lblAtajos;
-        private Label lblPedidoTitulo;
     }
 }

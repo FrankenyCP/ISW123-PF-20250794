@@ -27,7 +27,6 @@ public class Pedido : IEnumerable<LineaPedido>
     public DateTime FechaHora { get; private set; } = DateTime.Now;
     public EstadoPedido Estado { get; private set; } = EstadoPedido.Abierto;
     public TipoCliente Cliente { get; set; } = TipoCliente.Visitante;
-    public string? Carnet { get; set; }
     public decimal? MontoRecibido { get; private set; }
     public string? MotivoCancelacion { get; private set; }
 
@@ -56,10 +55,11 @@ public class Pedido : IEnumerable<LineaPedido>
     }
 
     // TODO: Switch con patrones - RN1: el descuento depende del tipo de cliente
-    // El estudiante solo tiene descuento si escribió su carnet (patrón de propiedades)
+    // (patrón de propiedades: mira las propiedades del mismo pedido). El carnet lo revisa la cajera a la vista.
     public decimal PorcentajeDescuento => this switch
     {
-        { Cliente: TipoCliente.Estudiante, Carnet: { Length: > 0 } } => 0.10m,
+        { EstaVacio: true } => 0m,                       // sin productos no hay nada que descontar
+        { Cliente: TipoCliente.Estudiante } => 0.10m,
         { Cliente: TipoCliente.DocenteEmpleado } => 0.05m,
         _ => 0m
     };

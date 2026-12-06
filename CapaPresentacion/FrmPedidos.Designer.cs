@@ -114,7 +114,7 @@
             txtBuscar.ForeColor = Color.FromArgb(30, 28, 26);
             txtBuscar.Location = new Point(9, 8);
             txtBuscar.Name = "txtBuscar";
-            txtBuscar.PlaceholderText = "N.º de pedido, carnet o cajero";
+            txtBuscar.PlaceholderText = "N.º de pedido o cajero";
             txtBuscar.Size = new Size(282, 22);
             txtBuscar.TabIndex = 0;
             txtBuscar.TextChanged += Filtros_Cambiaron;

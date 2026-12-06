@@ -125,7 +125,6 @@ CREATE TABLE ventas.PEDIDO (
         CONSTRAINT DF_PEDIDO_fecha_hora DEFAULT SYSDATETIME(),
     id_usuario          INT               NOT NULL,  -- qué cajero hizo la venta
     tipo_cliente        TINYINT           NOT NULL,  -- 1 Estudiante, 2 Docente o empleado, 3 Visitante
-    carnet              VARCHAR(20)       NULL,      -- carnet del estudiante; vacío si no es estudiante
     estado              TINYINT           NOT NULL,  -- 2 Pagado, 3 Entregado, 4 Cancelado
     subtotal            DECIMAL(10,2)     NOT NULL,  -- suma de los productos, antes del descuento
     descuento           DECIMAL(10,2)     NOT NULL   -- descuento del cliente: 10 % estudiante, 5 % docente o empleado

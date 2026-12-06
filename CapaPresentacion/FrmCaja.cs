@@ -77,11 +77,11 @@ public partial class FrmCaja : Form
                 Text = categoria.ObtenerEtiqueta(),
                 Tag = categoria,
                 AutoSize = true,
-                MinimumSize = new Size(96, 38),
-                Padding = new Padding(10, 0, 10, 0),
-                Margin = new Padding(0, 0, 8, 0),
+                MinimumSize = new Size(Tema.E(92), Tema.E(34)),
+                Padding = new Padding(8, 0, 8, 0),
+                Margin = new Padding(0, 0, 6, 0),
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI Semibold", 9.5F),
+                Font = new Font("Segoe UI Semibold", 9F),
                 Cursor = Cursors.Hand
             };
             boton.Click += BotonCategoria_Click;
@@ -172,16 +172,21 @@ public partial class FrmCaja : Form
         dgvPedido.ColumnHeadersDefaultCellStyle.SelectionBackColor = Tema.Secundario;
         dgvPedido.ColumnHeadersDefaultCellStyle.ForeColor = Tema.Texto;
         dgvPedido.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9F);
-        dgvPedido.ColumnHeadersHeight = 34;
+        dgvPedido.ColumnHeadersHeight = Tema.E(28);
         dgvPedido.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
 
-        dgvPedido.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+        dgvPedido.DefaultCellStyle.Font = new Font("Segoe UI", 9F);
         dgvPedido.DefaultCellStyle.ForeColor = Tema.Texto;
+        dgvPedido.DefaultCellStyle.BackColor = Color.White;
         dgvPedido.DefaultCellStyle.SelectionBackColor = Color.White;   // sin resaltar la fila
         dgvPedido.DefaultCellStyle.SelectionForeColor = Tema.Texto;
+
+        // Filas alternas: una blanca y una crema claro, para seguir la línea con la vista
+        dgvPedido.AlternatingRowsDefaultCellStyle.BackColor = Tema.FilaAlterna;
+        dgvPedido.AlternatingRowsDefaultCellStyle.SelectionBackColor = Tema.FilaAlterna;
         dgvPedido.GridColor = Tema.BordePanel;
 
-        dgvPedido.RowTemplate.Height = Tema.E(42);                     // alto para 2 renglones
+        dgvPedido.RowTemplate.Height = Tema.E(36);                     // alto para 2 renglones
         colProducto.DefaultCellStyle.WrapMode = DataGridViewTriState.True; // el nombre largo baja de renglón
         colProducto.DefaultCellStyle.Padding = new Padding(4, 0, 0, 0);
 
@@ -227,8 +232,8 @@ public partial class FrmCaja : Form
         dgvPedido.ClearSelection();
 
         int articulos = pedido.CantidadArticulos;
-        lblPedidoTitulo.Text = articulos == 0 ? "Pedido nuevo"
-                             : $"Pedido · {articulos} artículo{(articulos == 1 ? "" : "s")}";
+        grpPedido.Text = articulos == 0 ? "Pedido nuevo"
+                       : $"Pedido · {articulos} artículo{(articulos == 1 ? "" : "s")}";
         ActualizarTotales();
     }
 
@@ -264,23 +269,13 @@ public partial class FrmCaja : Form
             e.Value = valor.ObtenerEtiqueta();
     }
 
-    // El carnet solo se pide si el cliente es estudiante
+    // RN1: al cambiar el tipo de cliente cambia el descuento.
+    // El carnet del estudiante lo revisa la cajera a la vista; el sistema no lo pide.
     private void cboCliente_SelectedIndexChanged(object? sender, EventArgs e)
     {
         if (cboCliente.SelectedItem is not TipoCliente tipo) return;
 
         pedido.Cliente = tipo;
-        bool esEstudiante = tipo == TipoCliente.Estudiante;
-        lblCarnet.Visible = esEstudiante;
-        pnlCarnet.Visible = esEstudiante;
-        if (esEstudiante) txtCarnet.Focus();
-
-        ActualizarTotales();
-    }
-
-    private void txtCarnet_TextChanged(object? sender, EventArgs e)
-    {
-        pedido.Carnet = txtCarnet.Text;
         ActualizarTotales();
     }
 
@@ -313,20 +308,21 @@ public partial class FrmCaja : Form
     // Subtotal, descuento (RN1), total y devuelta
     private void ActualizarTotales()
     {
-        lblSubtotal.Text = "RD$ " + pedido.Subtotal.ToString("N2", culturaRD);
+        // Los montos van sin "RD$": el título del grupo ya dice "Cobro (RD$)"
+        lblSubtotal.Text = pedido.Subtotal.ToString("N2", culturaRD);
 
         lblDescuentoT.Text = pedido.PorcentajeDescuento > 0
-            ? $"Descuento {pedido.Cliente.ObtenerEtiqueta().ToLower()} ({pedido.PorcentajeDescuento.ToString("P0", culturaRD)})"
-            : "Descuento";
-        lblDescuento.Text = "- RD$ " + pedido.Descuento.ToString("N2", culturaRD);
+            ? $"Descuento {pedido.Cliente.ObtenerEtiqueta().ToLower()} ({pedido.PorcentajeDescuento.ToString("P0", culturaRD)}):"
+            : "Descuento:";
+        lblDescuento.Text = "- " + pedido.Descuento.ToString("N2", culturaRD);
 
-        lblTotal.Text = "RD$ " + pedido.Total.ToString("N2", culturaRD);
+        lblTotal.Text = pedido.Total.ToString("N2", culturaRD);
 
         decimal recibido = LeerRecibido();
         decimal devuelta = recibido - pedido.Total;
         if (txtRecibido.Text.Trim().Length == 0 || pedido.EstaVacio)
         {
-            lblDevuelta.Text = "RD$ 0.00";
+            lblDevuelta.Text = "0.00";
             lblDevuelta.ForeColor = Tema.Texto;
         }
         else if (devuelta < 0)
@@ -336,8 +332,8 @@ public partial class FrmCaja : Form
         }
         else
         {
-            lblDevuelta.Text = "RD$ " + devuelta.ToString("N2", culturaRD);
-            lblDevuelta.ForeColor = Tema.Oliva;
+            lblDevuelta.Text = devuelta.ToString("N2", culturaRD);
+            lblDevuelta.ForeColor = Tema.Acento;                                     // el dinero va en verde
         }
     }
 
@@ -424,7 +420,6 @@ public partial class FrmCaja : Form
     {
         pedido = new Pedido();
         cboCliente.SelectedItem = TipoCliente.Visitante;
-        txtCarnet.Clear();
         txtRecibido.Clear();
         LimpiarMensaje();
         MostrarPedido();
@@ -467,21 +462,13 @@ public partial class FrmCaja : Form
 
     private void txtCampo_FocoCambio(object? sender, EventArgs e)
     {
-        pnlCarnet.Invalidate();
         pnlRecibido.Invalidate();
     }
 
-    // Línea que separa el pedido de los productos
-    private void pnlPedido_Paint(object? sender, PaintEventArgs e)
+    // Subtotal, descuento, total y devuelta se ven como campos hundidos (de solo lectura)
+    private void lblValor_Paint(object? sender, PaintEventArgs e)
     {
-        using Pen lapiz = new Pen(Tema.BordePanel, 1);
-        e.Graphics.DrawLine(lapiz, 0, 0, 0, pnlPedido.Height);
-    }
-
-    // Línea arriba de los totales
-    private void pnlCobro_Paint(object? sender, PaintEventArgs e)
-    {
-        using Pen lapiz = new Pen(Tema.BordePanel, 1);
-        e.Graphics.DrawLine(lapiz, 0, 0, pnlCobro.Width, 0);
+        if (sender is Label etiqueta)
+            Tema.DibujarBordeCampo(etiqueta, e.Graphics, false);
     }
 }

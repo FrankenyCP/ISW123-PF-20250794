@@ -11,7 +11,6 @@ public class _Pedido
     private int idUsuario;
     private string nombreCajero;
     private int tipoCliente;
-    private string? carnet;
     private int estado;
     private decimal subtotal;
     private decimal descuento;
@@ -24,7 +23,6 @@ public class _Pedido
     public int IdUsuario { get => idUsuario; set => idUsuario = value; }
     public string NombreCajero { get => nombreCajero; set => nombreCajero = value; }   // viene de USUARIO (JOIN)
     public int TipoCliente { get => tipoCliente; set => tipoCliente = value; }
-    public string? Carnet { get => carnet; set => carnet = value; }
     public int Estado { get => estado; set => estado = value; }
     public decimal Subtotal { get => subtotal; set => subtotal = value; }
     public decimal Descuento { get => descuento; set => descuento = value; }
@@ -139,7 +137,7 @@ public class PedidoCD
         var lista = new List<_Pedido>();
         using var con = await Conexion.ObtenerConexionAsync();
         using var cmd = new SqlCommand(
-            @"SELECT p.id_pedido, p.fecha_hora, p.id_usuario, u.nombre_completo, p.tipo_cliente, p.carnet,
+            @"SELECT p.id_pedido, p.fecha_hora, p.id_usuario, u.nombre_completo, p.tipo_cliente,
                      p.estado, p.subtotal, p.descuento, p.total, p.monto_recibido, p.motivo_cancelacion
               FROM ventas.PEDIDO p
               JOIN USUARIO u ON u.id_usuario = p.id_usuario
@@ -157,13 +155,12 @@ public class PedidoCD
                 IdUsuario = reader.GetInt32(2),
                 NombreCajero = reader.GetString(3),
                 TipoCliente = reader.GetByte(4),                                   // TINYINT → byte
-                Carnet = reader.IsDBNull(5) ? null : reader.GetString(5),          // puede venir vacío (NULL)
-                Estado = reader.GetByte(6),
-                Subtotal = reader.GetDecimal(7),
-                Descuento = reader.GetDecimal(8),
-                Total = reader.GetDecimal(9),
-                MontoRecibido = reader.IsDBNull(10) ? null : reader.GetDecimal(10),
-                MotivoCancelacion = reader.IsDBNull(11) ? null : reader.GetString(11)
+                Estado = reader.GetByte(5),
+                Subtotal = reader.GetDecimal(6),
+                Descuento = reader.GetDecimal(7),
+                Total = reader.GetDecimal(8),
+                MontoRecibido = reader.IsDBNull(9) ? null : reader.GetDecimal(9),             // puede venir vacío (NULL)
+                MotivoCancelacion = reader.IsDBNull(10) ? null : reader.GetString(10)
             });
         }
         return lista;
@@ -215,12 +212,11 @@ public class PedidoCD
     {
         using var cmd = new SqlCommand(
             @"INSERT INTO ventas.PEDIDO
-                  (id_usuario, tipo_cliente, carnet, estado, subtotal, descuento, monto_recibido, motivo_cancelacion)
+                  (id_usuario, tipo_cliente, estado, subtotal, descuento, monto_recibido, motivo_cancelacion)
               OUTPUT INSERTED.id_pedido, INSERTED.fecha_hora
-              VALUES (@usuario, @tipo, @carnet, @estado, @subtotal, @descuento, @recibido, @motivo)", con, tran);
+              VALUES (@usuario, @tipo, @estado, @subtotal, @descuento, @recibido, @motivo)", con, tran);
         cmd.Parameters.AddWithValue("@usuario", p.IdUsuario);
         cmd.Parameters.AddWithValue("@tipo", p.TipoCliente);
-        cmd.Parameters.AddWithValue("@carnet", (object?)p.Carnet ?? DBNull.Value);          // null en C# → NULL en SQL
         cmd.Parameters.AddWithValue("@estado", p.Estado);
         cmd.Parameters.AddWithValue("@subtotal", p.Subtotal);
         cmd.Parameters.AddWithValue("@descuento", p.Descuento);

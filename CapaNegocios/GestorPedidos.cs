@@ -11,7 +11,6 @@ public class PedidoRegistrado
     public DateTime FechaHora { get; init; }
     public string Cajero { get; init; } = string.Empty;
     public TipoCliente Cliente { get; init; }
-    public string? Carnet { get; init; }
     public EstadoPedido Estado { get; internal set; }   // solo CapaNegocios lo cambia (al entregar)
     public decimal Subtotal { get; init; }
     public decimal Descuento { get; init; }
@@ -55,7 +54,6 @@ public class GestorPedidos
                 FechaHora = f.FechaHora,
                 Cajero = f.NombreCajero,
                 Cliente = (TipoCliente)f.TipoCliente,
-                Carnet = f.Carnet,
                 Estado = (EstadoPedido)f.Estado,
                 Subtotal = f.Subtotal,
                 Descuento = f.Descuento,
@@ -67,7 +65,7 @@ public class GestorPedidos
         return lista;
     }
 
-    // TODO: Búsqueda - Por estado y por texto (número de pedido, carnet o cajero), sin importar mayúsculas ni tildes
+    // TODO: Búsqueda - Por estado y por texto (número de pedido o cajero), sin importar mayúsculas ni tildes
     public List<PedidoRegistrado> Filtrar(List<PedidoRegistrado> pedidos, EstadoPedido? estado, string texto)
     {
         string buscado = texto.Trim().TrimStart('#');
@@ -78,7 +76,6 @@ public class GestorPedidos
             bool coincideEstado = estado == null || p.Estado == estado;
             bool coincideTexto = buscado.Length == 0
                 || p.IdPedido.ToString() == buscado.TrimStart('0')
-                || Contiene(p.Carnet, buscado)
                 || Contiene(p.Cajero, buscado);
 
             if (coincideEstado && coincideTexto)

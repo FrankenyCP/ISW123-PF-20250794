@@ -93,8 +93,6 @@ public partial class FrmPedidos : Form
         foreach (PedidoRegistrado p in visibles)
         {
             string cliente = p.Cliente.ObtenerEtiqueta();
-            if (!string.IsNullOrWhiteSpace(p.Carnet))
-                cliente += $" · {p.Carnet}";
 
             int indice = dgvPedidos.Rows.Add(
                 p.IdPedido.ToString("D6"),
