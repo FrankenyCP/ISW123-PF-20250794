@@ -46,6 +46,19 @@ public partial class FrmLogin : Form
 
             if (resultado.Exito)
             {
+                // TODO: Seguridad - Si entró con una clave temporal (la puso el administrador), primero debe cambiarla
+                if (resultado.DebeCambiarClave)
+                {
+                    using FrmCambiarClave cambio = new FrmCambiarClave();
+                    if (cambio.ShowDialog(this) != DialogResult.OK)
+                    {
+                        Sesion.Cerrar();
+                        txtContrasena.Clear();
+                        MostrarError("Debe cambiar la contraseña temporal para poder entrar.", pnlContrasena, txtContrasena);
+                        return;
+                    }
+                }
+
                 DialogResult = DialogResult.OK;   // cierra el login y el programa sigue
                 return;
             }

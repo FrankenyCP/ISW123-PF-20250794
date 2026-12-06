@@ -1,0 +1,296 @@
+﻿using CapaNegocios;
+
+namespace CapaPresentacion;
+
+// TODO: Arquitectura en capas - Pantalla de CapaPresentacion; las reglas están en GestorUsuarios
+// TODO: Usuarios - El administrador crea cajeros, cambia contraseñas y desactiva a quien ya no trabaja
+public partial class FrmUsuarios : Form
+{
+    private readonly GestorUsuarios gestor = new GestorUsuarios();
+    private List<Usuario> todos = new List<Usuario>();
+    private Usuario? seleccionado = null;      // null = se está creando uno nuevo
+    private bool llenandoTabla = false;
+    private Panel? campoConError = null;       // la caja que se pinta de rojo
+
+    public FrmUsuarios()
+    {
+        InitializeComponent();
+        ConfigurarTabla();
+
+        foreach (RolUsuario rol in Enum.GetValues<RolUsuario>())
+            cboRol.Items.Add(rol);
+
+        LimpiarFicha();
+    }
+
+    private async void FrmUsuarios_Load(object? sender, EventArgs e)
+    {
+        await CargarAsync();
+    }
+
+    // TODO: Llamadas asíncronas - Trae los usuarios sin congelar la pantalla
+    private async Task CargarAsync(string? usuarioSeleccionar = null)
+    {
+        try
+        {
+            UseWaitCursor = true;
+            todos = await gestor.ObtenerTodosAsync();
+            MostrarLista(usuarioSeleccionar);
+        }
+        catch (ErrorConexionException ex)
+        {
+            MessageBox.Show(this, $"{ex.Message}\n\nRevise que SQL Server esté encendido.",
+                "Usuarios", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            UseWaitCursor = false;
+        }
+    }
+
+    private void ConfigurarTabla()
+    {
+        dgvUsuarios.EnableHeadersVisualStyles = false;
+        dgvUsuarios.ColumnHeadersDefaultCellStyle.BackColor = Tema.Secundario;
+        dgvUsuarios.ColumnHeadersDefaultCellStyle.SelectionBackColor = Tema.Secundario;
+        dgvUsuarios.ColumnHeadersDefaultCellStyle.ForeColor = Tema.Texto;
+        dgvUsuarios.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+        dgvUsuarios.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
+        dgvUsuarios.ColumnHeadersHeight = Tema.E(34);
+        dgvUsuarios.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+
+        dgvUsuarios.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+        dgvUsuarios.DefaultCellStyle.ForeColor = Tema.Texto;
+        dgvUsuarios.DefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);
+        dgvUsuarios.DefaultCellStyle.SelectionForeColor = Tema.Texto;
+        dgvUsuarios.DefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
+        dgvUsuarios.RowTemplate.Height = Tema.E(32);
+        dgvUsuarios.GridColor = Tema.BordePanel;
+        colUsuario.DefaultCellStyle.Font = new Font("Consolas", 10F);
+        colEstado.DefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+    }
+
+    // Llena la tabla con lo que coincide con la búsqueda (sin importar mayúsculas)
+    private void MostrarLista(string? usuarioSeleccionar = null)
+    {
+        string buscado = txtBuscar.Text.Trim();
+
+        llenandoTabla = true;
+        dgvUsuarios.Rows.Clear();
+        foreach (Usuario u in todos)
+        {
+            if (!chkInactivos.Checked && !u.Activo) continue;
+            if (buscado.Length > 0
+                && !u.NombreCompleto.Contains(buscado, StringComparison.CurrentCultureIgnoreCase)
+                && !u.NombreUsuario.Contains(buscado, StringComparison.CurrentCultureIgnoreCase))
+                continue;
+
+            string nombre = u.IdUsuario == Sesion.IdUsuario ? $"{u.NombreCompleto} (usted)" : u.NombreCompleto;
+            string estado = !u.Activo ? "Desactivado" : u.DebeCambiarClave ? "Clave temporal" : "Activo";
+            int indice = dgvUsuarios.Rows.Add(nombre, u.NombreUsuario, u.Rol.ToString(), estado);
+
+            DataGridViewRow fila = dgvUsuarios.Rows[indice];
+            fila.Tag = u;
+            fila.Cells[colEstado.Index].Style.ForeColor = !u.Activo ? Tema.Error : u.DebeCambiarClave ? Tema.Ambar : Tema.Oliva;
+            if (!u.Activo)
+                fila.DefaultCellStyle.ForeColor = Color.FromArgb(150, 145, 138);
+        }
+        dgvUsuarios.ClearSelection();
+        dgvUsuarios.CurrentCell = null;
+        llenandoTabla = false;
+
+        int activos = todos.Count(u => u.Activo);
+        int administradores = todos.Count(u => u.Activo && u.Rol == RolUsuario.Administrador);
+        lblResumen.Text = $"{activos} usuarios activos  ·  {administradores} administradores  ·  {todos.Count - activos} desactivados";
+
+        // Vuelve a marcar el que se estaba editando o el que se acaba de guardar
+        string? buscadoUsuario = usuarioSeleccionar ?? seleccionado?.NombreUsuario;
+        if (buscadoUsuario == null) return;
+
+        foreach (DataGridViewRow fila in dgvUsuarios.Rows)
+        {
+            if (fila.Tag is Usuario u && string.Equals(u.NombreUsuario, buscadoUsuario, StringComparison.OrdinalIgnoreCase))
+            {
+                dgvUsuarios.CurrentCell = fila.Cells[0];
+                return;
+            }
+        }
+        LimpiarFicha();
+    }
+
+    private void Filtros_Cambiaron(object? sender, EventArgs e)
+    {
+        MostrarLista();
+    }
+
+    private void dgvUsuarios_SelectionChanged(object? sender, EventArgs e)
+    {
+        if (llenandoTabla || dgvUsuarios.SelectedRows.Count == 0) return;
+        if (dgvUsuarios.SelectedRows[0].Tag is Usuario u)
+            CargarFicha(u);
+    }
+
+    // Pasa los datos del usuario elegido a la ficha
+    private void CargarFicha(Usuario u)
+    {
+        seleccionado = u;
+        lblFichaTitulo.Text = "Editar usuario";
+        lblFichaAyuda.Text = u.IdUsuario == Sesion.IdUsuario
+            ? "Para cambiar su propia contraseña, escriba una nueva. Vacía = no se cambia."
+            : "Si le pone una contraseña nueva, será temporal: tendrá que cambiarla al entrar.";
+        txtNombre.Text = u.NombreCompleto;
+        txtUsuario.Text = u.NombreUsuario;
+        cboRol.SelectedItem = u.Rol;
+        txtContrasena.Clear();
+        txtConfirmar.Clear();
+        chkActivo.Checked = u.Activo;
+        lblContrasena.Text = "Contraseña nueva (opcional)";
+        btnDesactivar.Enabled = u.Activo && u.IdUsuario != Sesion.IdUsuario;
+        LimpiarMensaje();
+    }
+
+    // Ficha vacía para un usuario nuevo
+    private void LimpiarFicha()
+    {
+        seleccionado = null;
+        lblFichaTitulo.Text = "Nuevo usuario";
+        lblFichaAyuda.Text = "La contraseña es obligatoria y temporal: el usuario la cambiará al entrar por primera vez.";
+        txtNombre.Clear();
+        txtUsuario.Clear();
+        cboRol.SelectedItem = RolUsuario.Cajero;
+        txtContrasena.Clear();
+        txtConfirmar.Clear();
+        chkActivo.Checked = true;
+        lblContrasena.Text = "Contraseña (mínimo 6 caracteres)";
+        btnDesactivar.Enabled = false;
+        LimpiarMensaje();
+    }
+
+    private void btnNuevo_Click(object? sender, EventArgs e)
+    {
+        dgvUsuarios.ClearSelection();
+        LimpiarFicha();
+        txtNombre.Focus();
+    }
+
+    private async void btnGuardar_Click(object? sender, EventArgs e)
+    {
+        if (cboRol.SelectedItem is not RolUsuario rol) return;
+
+        Usuario u = new Usuario
+        {
+            IdUsuario = seleccionado?.IdUsuario ?? 0,
+            NombreCompleto = txtNombre.Text,
+            NombreUsuario = txtUsuario.Text,
+            Rol = rol,
+            Activo = chkActivo.Checked
+        };
+
+        btnGuardar.Enabled = false;
+        try
+        {
+            // Las reglas (usuario válido, contraseña segura, un administrador activo) las revisa GestorUsuarios
+            ResultadoOperacion resultado = await gestor.GuardarAsync(u, txtContrasena.Text, txtConfirmar.Text, todos);
+            if (!resultado.Exito)
+            {
+                MostrarMensaje(resultado.Mensaje, true);
+                return;
+            }
+
+            await CargarAsync(u.NombreUsuario.Trim().ToLower());
+            MostrarMensaje(resultado.Mensaje, false);
+        }
+        catch (ErrorConexionException ex)
+        {
+            MessageBox.Show(this, ex.Message, "Usuarios", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            btnGuardar.Enabled = true;
+        }
+    }
+
+    private async void btnDesactivar_Click(object? sender, EventArgs e)
+    {
+        if (seleccionado == null) return;
+
+        DialogResult respuesta = MessageBox.Show(this,
+            $"¿Desactivar a {seleccionado.NombreCompleto}?\n\nYa no podrá entrar al sistema, pero sus ventas se conservan. " +
+            "Para volver a activarlo, marque \"Puede entrar al sistema\" y guarde.",
+            "Desactivar usuario", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (respuesta != DialogResult.Yes) return;
+
+        try
+        {
+            ResultadoOperacion resultado = await gestor.DesactivarAsync(seleccionado, todos);
+            if (resultado.Exito)
+                await CargarAsync();
+            MostrarMensaje(resultado.Mensaje, !resultado.Exito);
+        }
+        catch (ErrorConexionException ex)
+        {
+            MessageBox.Show(this, ex.Message, "Usuarios", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    // Mensaje debajo de la ficha; si es error, se pinta de rojo la caja que tiene el problema
+    private void MostrarMensaje(string mensaje, bool esError)
+    {
+        lblMensaje.Text = mensaje;
+        lblMensaje.ForeColor = esError ? Tema.Error : Tema.Oliva;
+
+        campoConError = !esError ? null
+            : mensaje.Contains("nombre completo", StringComparison.OrdinalIgnoreCase) ? pnlNombre
+            : mensaje.Contains("confirmación", StringComparison.OrdinalIgnoreCase) ? pnlConfirmar
+            : mensaje.Contains("contraseña", StringComparison.OrdinalIgnoreCase) ? pnlContrasena
+            : mensaje.Contains("usuario", StringComparison.OrdinalIgnoreCase) ? pnlUsuario
+            : null;
+        RepintarCampos();
+    }
+
+    private void LimpiarMensaje()
+    {
+        lblMensaje.Text = string.Empty;
+        campoConError = null;
+        RepintarCampos();
+    }
+
+    private void txtCampo_TextChanged(object? sender, EventArgs e)
+    {
+        if (campoConError != null) LimpiarMensaje();
+    }
+
+    private void RepintarCampos()
+    {
+        pnlNombre.Invalidate();
+        pnlUsuario.Invalidate();
+        pnlContrasena.Invalidate();
+        pnlConfirmar.Invalidate();
+        pnlBuscar.Invalidate();
+    }
+
+    // ---------- Dibujo ----------
+
+    private void pnlCampo_Paint(object? sender, PaintEventArgs e)
+    {
+        if (sender is Panel panel)
+            Tema.DibujarBordeCampo(panel, e.Graphics, panel == campoConError);
+    }
+
+    private void pnlCampo_Click(object? sender, EventArgs e)
+    {
+        if (sender is Panel panel && panel.Controls.Count > 0)
+            panel.Controls[0].Focus();
+    }
+
+    private void txtCampo_FocoCambio(object? sender, EventArgs e)
+    {
+        RepintarCampos();
+    }
+
+    private void pnlFicha_Paint(object? sender, PaintEventArgs e)
+    {
+        using Pen lapiz = new Pen(Tema.BordePanel, 1);
+        e.Graphics.DrawLine(lapiz, 0, 0, 0, pnlFicha.Height);
+    }
+}

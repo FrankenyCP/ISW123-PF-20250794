@@ -27,6 +27,11 @@
    --------------------------------------------------------------------- */
 USE master;                                         -- nos salimos de nuestra base, porque no se puede borrar estando dentro
 GO
+-- Si la base está abierta en otra ventana de SSMS o en el programa, se cierran esas conexiones
+-- (si no, SQL Server dice "Cannot drop database ... because it is currently in use")
+IF DB_ID('CAFETERIAUNIVERSITARIA') IS NOT NULL
+    ALTER DATABASE CAFETERIAUNIVERSITARIA SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+GO
 DROP DATABASE IF EXISTS CAFETERIAUNIVERSITARIA;     -- si la base existe, la borra; si no existe, no pasa nada
 GO
 CREATE DATABASE CAFETERIAUNIVERSITARIA;             -- crea la base vacía
@@ -56,6 +61,8 @@ CREATE TABLE USUARIO (
     rol              TINYINT           NOT NULL,     -- 1 = Administrador, 2 = Cajero
     activo           BIT               NOT NULL      -- 1 = puede entrar, 0 = desactivado (no se borra)
         CONSTRAINT DF_USUARIO_activo DEFAULT 1,
+    debe_cambiar_clave BIT             NOT NULL      -- 1 = la clave la puso el administrador: es temporal y hay que cambiarla al entrar
+        CONSTRAINT DF_USUARIO_debe_cambiar_clave DEFAULT 0,
 
     CONSTRAINT PK_USUARIO PRIMARY KEY (id_usuario),
     CONSTRAINT UQ_USUARIO_nombre_usuario UNIQUE (nombre_usuario),      -- no pueden existir dos usuarios con el mismo login

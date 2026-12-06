@@ -14,6 +14,7 @@ public class GestorCaja
     private static readonly CultureInfo culturaRD = new CultureInfo("es-DO");
     private readonly PedidoCD pedidoCD = new PedidoCD();
     private readonly GestorProductos gestorProductos = new GestorProductos();
+    private readonly GestorCierre gestorCierre = new GestorCierre();
     private List<Producto> menu = new List<Producto>();
 
     // TODO: Eventos - Aviso propio: se dispara cuando un producto queda con pocas porciones o se agota
@@ -56,6 +57,10 @@ public class GestorCaja
         string? error = ValidarCobro(pedido, montoRecibido);
         if (error != null)
             return new ResultadoCobro(false, error);
+
+        // Si el administrador ya hizo el cierre de hoy, no se puede seguir vendiendo
+        if (await gestorCierre.HoyEstaCerradoAsync())
+            return new ResultadoCobro(false, "El día ya se cerró: no se pueden cobrar más pedidos hoy.");
 
         // Lo que SQL Server necesita: el pedido, sus líneas y cuántas porciones quitar de cada producto
         _Pedido fila = CrearFila(pedido, EstadoPedido.Pagado, montoRecibido, null);

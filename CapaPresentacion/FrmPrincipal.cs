@@ -121,13 +121,13 @@ public partial class FrmPrincipal : Form
     private void btnUsuarios_Click(object? sender, EventArgs e)
     {
         SeleccionarOpcion(btnUsuarios, "Usuarios");
-        MostrarPendiente("Usuarios");
+        AbrirEnArea(new FrmUsuarios());
     }
 
     private void btnCierre_Click(object? sender, EventArgs e)
     {
         SeleccionarOpcion(btnCierre, "Cierre del día");
-        MostrarPendiente("Cierre del día");
+        AbrirEnArea(new FrmCierre());
     }
 
     // TODO: Login - Cambio de cajero: cierra la sesión y vuelve a pedir usuario y contraseña, sin cerrar el sistema

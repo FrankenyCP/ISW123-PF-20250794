@@ -4,7 +4,8 @@ using Microsoft.Data.SqlClient;
 namespace CapaNegocios;
 
 // TODO: Tipos (record) - Resultado del inicio de sesión; es inmutable: una vez creado no cambia
-public record ResultadoLogin(bool Exito, string Mensaje);
+// DebeCambiarClave = true cuando entró con una clave temporal que puso el administrador
+public record ResultadoLogin(bool Exito, string Mensaje, bool DebeCambiarClave = false);
 
 // TODO: Arquitectura en capas - Clase de CapaNegocios; está entre FrmLogin (Presentación) y UsuarioCD (Datos)
 // TODO: Login - Aplica las reglas del inicio de sesión: contraseña con hash, usuario activo y bloqueo tras 3 intentos
@@ -52,7 +53,36 @@ public class GestorLogin
         bloqueadoHasta = null;
         Sesion.Iniciar(usuario.IdUsuario, usuario.NombreCompleto, usuario.NombreUsuario, (RolUsuario)usuario.Rol);
 
-        return new ResultadoLogin(true, $"Bienvenido, {usuario.NombreCompleto}.");
+        // Regla: si la clave la puso el administrador, hay que cambiarla antes de usar el sistema
+        return new ResultadoLogin(true, $"Bienvenido, {usuario.NombreCompleto}.", usuario.DebeCambiarClave);
+    }
+
+    // TODO: Seguridad - El usuario cambia su clave temporal por una que solo él conoce
+    // Así el administrador no puede seguir entrando con la clave que él mismo puso
+    public async Task<ResultadoOperacion> CambiarMiContrasenaAsync(string nueva, string confirmacion)
+    {
+        if (nueva.Length < 6)
+            return new ResultadoOperacion(false, "La contraseña nueva debe tener por lo menos 6 caracteres.");
+        if (nueva != confirmacion)
+            return new ResultadoOperacion(false, "La contraseña y la confirmación no son iguales.");
+
+        try
+        {
+            _Usuario? usuario = await usuarioCD.BuscarPorNombreUsuarioAsync(Sesion.NombreUsuario);
+            if (usuario == null)
+                return new ResultadoOperacion(false, "No se encontró su usuario. Vuelva a iniciar sesión.");
+
+            // No sirve volver a poner la misma clave temporal: tiene que ser una que el administrador no sepa
+            if (usuario.ContrasenaHash == nueva.ToSha256())
+                return new ResultadoOperacion(false, "Escriba una contraseña distinta a la temporal.");
+
+            await usuarioCD.CambiarContrasenaAsync(usuario.IdUsuario, nueva.ToSha256(), debeCambiar: false);
+            return new ResultadoOperacion(true, "Contraseña cambiada.");
+        }
+        catch (SqlException ex)
+        {
+            throw new ErrorConexionException("No se pudo cambiar la contraseña.", ex);
+        }
     }
 
     // Cuenta el intento fallido y, al llegar a 3, bloquea la caja 1 minuto

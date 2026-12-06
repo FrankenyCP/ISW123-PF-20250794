@@ -12,6 +12,7 @@ public class _Usuario
     private string contrasenaHash;
     private int rol;
     private bool activo;
+    private bool debeCambiarClave;
 
     public int IdUsuario { get => idUsuario; set => idUsuario = value; }
     public string NombreCompleto { get => nombreCompleto; set => nombreCompleto = value; }
@@ -19,6 +20,7 @@ public class _Usuario
     public string ContrasenaHash { get => contrasenaHash; set => contrasenaHash = value; }
     public int Rol { get => rol; set => rol = value; }
     public bool Activo { get => activo; set => activo = value; }
+    public bool DebeCambiarClave { get => debeCambiarClave; set => debeCambiarClave = value; }   // clave temporal
 
     // Constructor vacío: deja los textos vacíos para evitar valores null
     public _Usuario()
@@ -30,7 +32,8 @@ public class _Usuario
     }
 
     // Constructor con todos los datos: se usa al leer una fila de la base de datos
-    public _Usuario(int idUsuario, string nombreCompleto, string nombreUsuario, string contrasenaHash, int rol, bool activo)
+    public _Usuario(int idUsuario, string nombreCompleto, string nombreUsuario, string contrasenaHash, int rol, bool activo,
+                    bool debeCambiarClave = false)
     {
         this.idUsuario = idUsuario;
         this.nombreCompleto = nombreCompleto;
@@ -38,6 +41,7 @@ public class _Usuario
         this.contrasenaHash = contrasenaHash;
         this.rol = rol;
         this.activo = activo;
+        this.debeCambiarClave = debeCambiarClave;
     }
 }
 
@@ -46,7 +50,7 @@ public class _Usuario
 public class UsuarioCD : ICrudAsync<_Usuario>
 {
     private const string Columnas =
-        "id_usuario, nombre_completo, nombre_usuario, contrasena_hash, rol, activo";
+        "id_usuario, nombre_completo, nombre_usuario, contrasena_hash, rol, activo, debe_cambiar_clave";
 
     // TODO: Login - Busca un usuario por lo que escribió en el login; si no existe devuelve null
     // TODO: Llamadas asíncronas - Consulta la base sin congelar la ventana
@@ -82,13 +86,14 @@ public class UsuarioCD : ICrudAsync<_Usuario>
     {
         using var con = await Conexion.ObtenerConexionAsync();
         using var cmd = new SqlCommand(
-            @"INSERT INTO USUARIO (nombre_completo, nombre_usuario, contrasena_hash, rol, activo)
-              VALUES (@nombre, @usuario, @hash, @rol, @activo)", con);
+            @"INSERT INTO USUARIO (nombre_completo, nombre_usuario, contrasena_hash, rol, activo, debe_cambiar_clave)
+              VALUES (@nombre, @usuario, @hash, @rol, @activo, @cambiar)", con);
         cmd.Parameters.AddWithValue("@nombre", u.NombreCompleto);
         cmd.Parameters.AddWithValue("@usuario", u.NombreUsuario);
         cmd.Parameters.AddWithValue("@hash", u.ContrasenaHash);
         cmd.Parameters.AddWithValue("@rol", u.Rol);
         cmd.Parameters.AddWithValue("@activo", u.Activo);
+        cmd.Parameters.AddWithValue("@cambiar", u.DebeCambiarClave);
         return await cmd.ExecuteNonQueryAsync() > 0;
     }
 
@@ -105,6 +110,19 @@ public class UsuarioCD : ICrudAsync<_Usuario>
         cmd.Parameters.AddWithValue("@rol", u.Rol);
         cmd.Parameters.AddWithValue("@activo", u.Activo);
         cmd.Parameters.AddWithValue("@id", u.IdUsuario);
+        return await cmd.ExecuteNonQueryAsync() > 0;
+    }
+
+    // Cambia solo la contraseña (ya llega convertida en hash desde CapaNegocios)
+    // debeCambiar = true cuando la pone el administrador (es temporal); false cuando la pone el mismo usuario
+    public async Task<bool> CambiarContrasenaAsync(int id, string contrasenaHash, bool debeCambiar)
+    {
+        using var con = await Conexion.ObtenerConexionAsync();
+        using var cmd = new SqlCommand(
+            "UPDATE USUARIO SET contrasena_hash = @hash, debe_cambiar_clave = @cambiar WHERE id_usuario = @id", con);
+        cmd.Parameters.AddWithValue("@hash", contrasenaHash);
+        cmd.Parameters.AddWithValue("@cambiar", debeCambiar);
+        cmd.Parameters.AddWithValue("@id", id);
         return await cmd.ExecuteNonQueryAsync() > 0;
     }
 
@@ -127,6 +145,7 @@ public class UsuarioCD : ICrudAsync<_Usuario>
             reader.GetString(2),
             reader.GetString(3),
             reader.GetByte(4),        // rol es TINYINT en SQL Server → byte en C#
-            reader.GetBoolean(5));
+            reader.GetBoolean(5),
+            reader.GetBoolean(6));    // debe_cambiar_clave
     }
 }
