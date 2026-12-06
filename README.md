@@ -12,7 +12,7 @@
 
 Sistema de caja para la cafetería de la universidad, hecho en **C# con Windows Forms (.NET 10)**, en **tres capas** (tres proyectos) y con base de datos en **SQL Server**.
 
-El administrador arma el menú del día (productos, porciones y combos). Las cajeras toman los pedidos, aplican los descuentos, cobran en efectivo e imprimen el ticket. Al final del día, el administrador saca el reporte y cierra la caja.
+El administrador arma el menú del día (productos, porciones y combos). Las cajeras toman los pedidos, aplican los descuentos, cobran en efectivo e imprimen el ticket. Al terminar su turno, cada cajera cuadra su efectivo. Al final del día, el administrador saca el reporte y cierra la caja.
 
 ---
 
@@ -36,11 +36,12 @@ El administrador arma el menú del día (productos, porciones y combos). Las caj
 | **Carga** | Todos | Prueba la conexión con SQL Server antes de abrir el sistema. Si falla, pregunta si reintentar. |
 | **Inicio de sesión** | Todos | Usuario y contraseña (hash SHA-256). Bloquea la caja 1 minuto después de 3 intentos fallidos. Si la clave es temporal, obliga a cambiarla. |
 | **Principal** | Todos | Menú lateral según el rol, cambio de cajero, fecha, reloj y estado de la conexión. Atajos **F2** (pedido nuevo) y **F5** (cobrar). |
+| **Cerrar mi turno** | Todos | El cajero escribe cuánto efectivo contó; el sistema lo compara con lo que cobró en su turno y dice si cuadra, sobra o falta. Si hay diferencia, pide una nota. |
 | **Caja** | Todos | Productos por categoría, pedido con − / + / ✕, tipo de cliente y carnet, descuentos, billetes rápidos, devuelta, cobro, ticket imprimible y cancelación con motivo. Avisa cuando quedan pocas porciones. |
 | **Pedidos del día** | Todos | Pedidos de un día con su estado, filtro y búsqueda; marcar *Entregado* y ver o imprimir la copia del ticket. |
 | **Menú y porciones** | Administrador | Crear y editar productos, cambiar precios, reponer porciones, sacar del menú, y armar o editar combos. |
 | **Usuarios** | Administrador | Crear, editar y desactivar usuarios. La clave que pone el administrador es temporal. |
-| **Cierre del día** | Administrador | Reporte con barra de progreso y botón Cancelar; totales por categoría y por cajero; imprimir o PDF; cerrar la caja. |
+| **Cierre del día** | Administrador | Reporte con barra de progreso y botón Cancelar; totales por categoría y por cajero; los cuadres de cada turno con su sobrante o faltante; imprimir o PDF; cerrar la caja. |
 
 ---
 
@@ -61,6 +62,7 @@ El administrador arma el menú del día (productos, porciones y combos). Las caj
 - Solo el administrador ve *Menú y porciones*, *Usuarios* y *Cierre del día*.
 - La clave que el administrador le pone a otro usuario es **temporal**: hay que cambiarla al entrar. Así el administrador no puede entrar como un cajero sin que este se entere.
 - Siempre debe quedar un administrador activo, y nadie puede desactivarse a sí mismo.
+- Dos cierres, como en un negocio real: cada **cajero cierra su turno** (cuadre de su efectivo) y el **administrador cierra el día**. Si hay sobrante o faltante, el cajero debe explicarlo; el cierre del día avisa qué cajeros no han cerrado su turno.
 - Hay un solo cierre por día. Después del cierre, la Caja ya no cobra ese día.
 - No se puede cambiar de cajero ni salir con un pedido sin cobrar.
 - Los productos y usuarios **no se borran**: se desactivan, para que las ventas viejas sigan completas.
@@ -79,8 +81,8 @@ La solución `CafeteriaUniversitaria.slnx` tiene **tres proyectos**:
  CapaDatos         (Biblioteca de clases) → SQL Server: consultas con parámetros
 ```
 
-- **CapaDatos:** `Conexion`, la interfaz `ICrudAsync<T>` y una clase `…CD` por tabla (`UsuarioCD`, `ProductoCD`, `ComboCD`, `PedidoCD`, `CierreCD`). Sus entidades se escriben con guion bajo (`_Usuario`, `_Producto`, `_Pedido`…). Solo habla con la base: no tiene reglas de negocio.
-- **CapaNegocios:** las clases del negocio (`Producto` y sus hijas, `Pedido`, `Usuario`…), los enums y un **gestor** por pantalla (`GestorLogin`, `GestorProductos`, `GestorCaja`, `GestorPedidos`, `GestorUsuarios`, `GestorCierre`). Aquí están todas las reglas.
+- **CapaDatos:** `Conexion`, la interfaz `ICrudAsync<T>` y una clase `…CD` por tabla (`UsuarioCD`, `ProductoCD`, `ComboCD`, `PedidoCD`, `CierreCD`, `CuadreCD`). Sus entidades se escriben con guion bajo (`_Usuario`, `_Producto`, `_Pedido`…). Solo habla con la base: no tiene reglas de negocio.
+- **CapaNegocios:** las clases del negocio (`Producto` y sus hijas, `Pedido`, `Usuario`…), los enums y un **gestor** por pantalla (`GestorLogin`, `GestorProductos`, `GestorCaja`, `GestorPedidos`, `GestorUsuarios`, `GestorCuadre`, `GestorCierre`). Aquí están todas las reglas.
 - **CapaPresentacion:** los formularios. Nunca hablan directo con la base: siempre pasan por un gestor.
 
 ---
@@ -97,6 +99,7 @@ Script: [`BaseDeDatos/CafeteriaUniversitaria.sql`](BaseDeDatos/CafeteriaUniversi
 | `ventas.PEDIDO` | Cada pedido: cajero, tipo de cliente, carnet, estado, subtotal, descuento, total (columna calculada), efectivo y motivo si se canceló. |
 | `ventas.DETALLE_PEDIDO` | Las líneas de cada pedido, con el precio del momento de la venta. |
 | `ventas.CIERRE` | Un cierre por día (`UNIQUE` en la fecha): quién lo hizo y los totales. |
+| `ventas.CUADRE` | Cada cierre de turno: el cajero, lo que dice el sistema, lo que contó y la diferencia (columna calculada). |
 
 ---
 
@@ -131,7 +134,7 @@ Cada uno está marcado en el código con un comentario `// TODO: Concepto - …`
 | **Clase abstracta** | `Producto` (`CapaNegocios/Producto.cs`) |
 | **Polimorfismo** | `Tipo`, `Medida` y `LimitePocas` (abstractas); `Disponible` (virtual: el `Combo` la calcula); `BotonProducto.OnPaint` |
 | **Enum** | `RolUsuario`, `CategoriaProducto`, `TipoProducto`, `TipoCliente`, `EstadoPedido` |
-| **record** | `ResultadoLogin`, `ResultadoOperacion`, `ResultadoCobro`, `ResultadoGuardarPedido`, `ResumenDia`, `AvanceCierre` |
+| **record** | `ResultadoLogin`, `ResultadoOperacion`, `ResultadoCobro`, `ResultadoGuardarPedido`, `ResumenDia`, `AvanceCierre`, `TurnoActual` |
 | **Interfaz propia y genérica** | `ICrudAsync<T>` (`CapaDatos/ICrudAsync.cs`), la implementan `UsuarioCD` y `ProductoCD` |
 | **IComparable** | `Producto : IComparable<Producto>`: ordena por categoría y nombre con `Sort()` |
 | **IEnumerable** | `Pedido : IEnumerable<LineaPedido>`: el pedido se recorre con `foreach` (`FrmCaja.MostrarPedido`, `Ticket.Generar`) |
@@ -142,12 +145,12 @@ Cada uno está marcado en el código con un comentario `// TODO: Concepto - …`
 | **async / await** | Todas las consultas a la base (`…Async` en CapaDatos), la pantalla de carga, el guardado del ticket y los reportes |
 | **async con progreso y cancelación** | `GestorCierre.GenerarAsync(dia, IProgress<AvanceCierre>, CancellationToken)` y `FrmCierre` (barra + botón Cancelar) |
 | **Evento propio con 2 suscriptores** | `GestorCaja.PorcionesBajas` (`EventHandler<PorcionesBajasEventArgs>`): lo escuchan `FrmCaja.MostrarAvisoPorciones` y `RegistroAvisos.Anotar` |
-| **switch con patrones** | `Pedido.PorcentajeDescuento` (patrón de propiedades), `Producto.Crear`, `FrmPedidos.ColorDeEstado` |
+| **switch con patrones** | `Pedido.PorcentajeDescuento` (patrón de propiedades), `GestorCuadre.DescribirDiferencia` (patrones relacionales `> 0` / `< 0`), `Producto.Crear`, `FrmPedidos.ColorDeEstado` |
 | **Dictionary** | `GestorProductos.ObtenerTodosAsync` (productos por número), `Pedido.PorcionesNecesarias`, `GestorCierre` (por categoría y por cajero) |
 | **StringBuilder con formato es-DO** | `Ticket.Generar`, `GestorCierre.ArmarTexto`, `RegistroErrores` |
 | **Búsqueda sin importar mayúsculas** | `GestorProductos.Filtrar` y `GestorPedidos.Filtrar` (también ignoran tildes: "mangu" encuentra "Mangú"), `FrmUsuarios` |
 | **Transacciones** | `PedidoCD.GuardarPagadoAsync` y `ComboCD.GuardarAsync` (`BeginTransaction` / `Commit` / `Rollback`) |
-| **Base de datos SQL Server** | 6 tablas con llaves, `UNIQUE`, `CHECK`, valores por defecto, esquema `ventas` y columna calculada |
+| **Base de datos SQL Server** | 7 tablas con llaves, `UNIQUE`, `CHECK`, valores por defecto, esquema `ventas` y columnas calculadas |
 
 ---
 

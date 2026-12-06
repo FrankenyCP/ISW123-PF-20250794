@@ -1,0 +1,116 @@
+﻿using System.Globalization;
+using CapaDatos;
+using Microsoft.Data.SqlClient;
+
+namespace CapaNegocios;
+
+// TODO: Tipos (record) - El turno que se va a cerrar: desde qué hora, cuántos pedidos y cuánto debe haber en la gaveta
+public record TurnoActual(DateTime Desde, int Pedidos, decimal TotalSistema);
+
+// Un cierre de turno ya guardado (para mostrarlo en el Cierre del día)
+public class CuadreRegistrado
+{
+    public DateTime FechaHora { get; init; }
+    public int IdUsuario { get; init; }
+    public string Cajero { get; init; } = string.Empty;
+    public int Pedidos { get; init; }
+    public decimal TotalSistema { get; init; }
+    public decimal EfectivoContado { get; init; }
+    public decimal Diferencia { get; init; }
+    public string? Nota { get; init; }
+}
+
+// TODO: Arquitectura en capas - Clase de CapaNegocios; está entre FrmCuadre (Presentación) y CuadreCD (Datos)
+// TODO: Reglas de negocio - Cada cajero cuadra su efectivo al terminar su turno; si hay diferencia, la explica
+public class GestorCuadre
+{
+    private static readonly CultureInfo culturaRD = new CultureInfo("es-DO");
+    private readonly CuadreCD cuadreCD = new CuadreCD();
+
+    // El turno del usuario que está en el sistema: desde su último cierre de turno de hoy (o desde que empezó el día)
+    public async Task<TurnoActual> ObtenerTurnoActualAsync()
+    {
+        try
+        {
+            DateTime desde = await cuadreCD.UltimoDelDiaAsync(Sesion.IdUsuario, DateTime.Today) ?? DateTime.Today;
+            (int pedidos, decimal total) = await cuadreCD.VentasDesdeAsync(Sesion.IdUsuario, desde);
+            return new TurnoActual(desde, pedidos, total);
+        }
+        catch (SqlException ex)
+        {
+            throw new ErrorConexionException("No se pudieron leer las ventas del turno.", ex);
+        }
+    }
+
+    // TODO: Switch con patrones - Patrones relacionales (> 0, < 0) para describir la diferencia
+    public static string DescribirDiferencia(decimal diferencia) => diferencia switch
+    {
+        0m => "Cuadra exacto",
+        > 0m => "Sobrante de RD$ " + diferencia.ToString("N2", culturaRD),
+        < 0m => "Faltante de RD$ " + (-diferencia).ToString("N2", culturaRD)
+    };
+
+    // Guarda el cierre del turno con lo que contó el cajero
+    public async Task<ResultadoOperacion> CerrarTurnoAsync(TurnoActual turno, decimal efectivoContado, string nota)
+    {
+        nota = nota.Trim();
+        decimal diferencia = efectivoContado - turno.TotalSistema;
+
+        if (turno.Pedidos == 0)
+            return new ResultadoOperacion(false, "No ha cobrado pedidos desde su último cierre de turno.");
+        if (efectivoContado < 0)
+            return new ResultadoOperacion(false, "El efectivo contado no puede ser negativo.");
+        if (diferencia != 0 && nota.Length < 5)
+            return new ResultadoOperacion(false, "Hay una diferencia: explique en la nota qué pasó (mínimo 5 letras).");
+        if (nota.Length > 150)
+            return new ResultadoOperacion(false, "La nota no puede pasar de 150 caracteres.");
+
+        try
+        {
+            await cuadreCD.InsertarAsync(new _Cuadre
+            {
+                IdUsuario = Sesion.IdUsuario,
+                Pedidos = turno.Pedidos,
+                TotalSistema = turno.TotalSistema,
+                EfectivoContado = efectivoContado,
+                Nota = nota.Length > 0 ? nota : null
+            });
+            return new ResultadoOperacion(true, $"Turno cerrado. {DescribirDiferencia(diferencia)}.");
+        }
+        catch (SqlException ex)
+        {
+            throw new ErrorConexionException("No se pudo guardar el cierre de turno.", ex);
+        }
+    }
+
+    // Los cierres de turno de un día (los usa GestorCierre para el reporte)
+    public async Task<List<CuadreRegistrado>> ObtenerDelDiaAsync(DateTime dia)
+    {
+        List<_Cuadre> filas;
+        try
+        {
+            filas = await cuadreCD.ObtenerPorFechaAsync(dia);
+        }
+        catch (SqlException ex)
+        {
+            throw new ErrorConexionException("No se pudieron leer los cierres de turno.", ex);
+        }
+
+        var lista = new List<CuadreRegistrado>();
+        foreach (_Cuadre f in filas)
+        {
+            lista.Add(new CuadreRegistrado
+            {
+                FechaHora = f.FechaHora,
+                IdUsuario = f.IdUsuario,
+                Cajero = f.NombreCajero,
+                Pedidos = f.Pedidos,
+                TotalSistema = f.TotalSistema,
+                EfectivoContado = f.EfectivoContado,
+                Diferencia = f.Diferencia,
+                Nota = f.Nota
+            });
+        }
+        return lista;
+    }
+}

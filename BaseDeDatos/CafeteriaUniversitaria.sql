@@ -43,7 +43,7 @@ GO
 /* ---------------------------------------------------------------------
    2. Esquema "ventas"
       Es como una carpeta dentro de la base de datos. Ahí guardamos las
-      tablas que tienen que ver con vender: PEDIDO, DETALLE_PEDIDO y CIERRE.
+      tablas que tienen que ver con vender: PEDIDO, DETALLE_PEDIDO, CIERRE y CUADRE.
       Lleva GO porque SQL Server pide que se cree solo, sin nada más al lado.
    --------------------------------------------------------------------- */
 CREATE SCHEMA ventas;
@@ -181,6 +181,31 @@ CREATE TABLE ventas.CIERRE (
     CONSTRAINT UQ_CIERRE_fecha UNIQUE (fecha_cierre),                  -- solo se puede cerrar una vez cada día
     CONSTRAINT FK_CIERRE_USUARIO FOREIGN KEY (id_usuario)
         REFERENCES USUARIO(id_usuario)                                 -- el administrador tiene que existir en USUARIO
+);
+GO
+
+
+/* ---------------------------------------------------------------------
+   7.1 ventas.CUADRE — el cierre de turno de cada cajero
+       Al terminar su turno, el cajero cuenta el efectivo de sus ventas.
+       Se guarda lo que dice el sistema y lo que contó: la diferencia
+       dice si hubo sobrante (+) o faltante (-).
+   --------------------------------------------------------------------- */
+CREATE TABLE ventas.CUADRE (
+    id_cuadre         INT IDENTITY(1,1) NOT NULL,  -- número del cuadre; se pone solo
+    fecha_hora        DATETIME2         NOT NULL   -- cuándo cerró el turno
+        CONSTRAINT DF_CUADRE_fecha_hora DEFAULT SYSDATETIME(),
+    id_usuario        INT               NOT NULL,  -- el cajero que cerró su turno
+    pedidos           INT               NOT NULL,  -- cuántos pedidos cobró en el turno
+    total_sistema     DECIMAL(12,2)     NOT NULL,  -- lo que cobró según el sistema
+    efectivo_contado  DECIMAL(12,2)     NOT NULL,  -- lo que el cajero contó en la gaveta
+    diferencia        AS (efectivo_contado - total_sistema),   -- columna calculada: + sobrante, - faltante
+    nota              NVARCHAR(150)     NULL,      -- explicación si hubo diferencia
+
+    CONSTRAINT PK_CUADRE PRIMARY KEY (id_cuadre),
+    CONSTRAINT FK_CUADRE_USUARIO FOREIGN KEY (id_usuario)
+        REFERENCES USUARIO(id_usuario),                                -- el cajero tiene que existir en USUARIO
+    CONSTRAINT CK_CUADRE_efectivo CHECK (efectivo_contado >= 0)        -- no se puede contar dinero negativo
 );
 GO
 

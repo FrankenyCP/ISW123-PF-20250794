@@ -39,6 +39,7 @@
             pnlMarca = new Panel();
             lblMarca = new Label();
             picLogo = new PictureBox();
+            btnCerrarTurno = new Button();
             btnCambiarCajero = new Button();
             btnSalir = new Button();
             pnlContenido = new Panel();
@@ -71,6 +72,7 @@
             pnlMenu.Controls.Add(btnPedidos);
             pnlMenu.Controls.Add(btnCaja);
             pnlMenu.Controls.Add(pnlMarca);
+            pnlMenu.Controls.Add(btnCerrarTurno);
             pnlMenu.Controls.Add(btnCambiarCajero);
             pnlMenu.Controls.Add(btnSalir);
             pnlMenu.Dock = DockStyle.Left;
@@ -211,6 +213,26 @@
             picLogo.SizeMode = PictureBoxSizeMode.Zoom;
             picLogo.TabIndex = 0;
             picLogo.TabStop = false;
+            // 
+            // btnCerrarTurno
+            // 
+            btnCerrarTurno.BackColor = Color.Gray;
+            btnCerrarTurno.Cursor = Cursors.Hand;
+            btnCerrarTurno.Dock = DockStyle.Bottom;
+            btnCerrarTurno.FlatAppearance.BorderSize = 0;
+            btnCerrarTurno.FlatAppearance.MouseOverBackColor = Color.DimGray;
+            btnCerrarTurno.FlatStyle = FlatStyle.Flat;
+            btnCerrarTurno.Font = new Font("Segoe UI", 10F);
+            btnCerrarTurno.ForeColor = Color.White;
+            btnCerrarTurno.Location = new Point(0, 680);
+            btnCerrarTurno.Name = "btnCerrarTurno";
+            btnCerrarTurno.Padding = new Padding(20, 0, 0, 0);
+            btnCerrarTurno.Size = new Size(260, 50);
+            btnCerrarTurno.TabIndex = 8;
+            btnCerrarTurno.Text = "Cerrar mi turno";
+            btnCerrarTurno.TextAlign = ContentAlignment.MiddleLeft;
+            btnCerrarTurno.UseVisualStyleBackColor = false;
+            btnCerrarTurno.Click += btnCerrarTurno_Click;
             // 
             // btnCambiarCajero
             // 
@@ -416,6 +438,7 @@
         private Panel pnlMarca;
         private Label lblMarca;
         private PictureBox picLogo;
+        private Button btnCerrarTurno;
         private Button btnCambiarCajero;
         private Button btnSalir;
         private Panel pnlContenido;

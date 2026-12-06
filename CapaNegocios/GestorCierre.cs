@@ -26,6 +26,9 @@ public class ReporteCierre
     public decimal TotalVendido { get; init; }
     public Dictionary<CategoriaProducto, decimal> PorCategoria { get; init; } = new();
     public Dictionary<string, VentasCajero> PorCajero { get; init; } = new();
+    public List<CuadreRegistrado> Cuadres { get; init; } = new();        // los cierres de turno del día
+    public decimal DiferenciaCajas { get; init; }                         // suma de sobrantes y faltantes
+    public List<string> CajerosSinCuadre { get; init; } = new();          // vendieron después de su último cierre de turno
     public string Texto { get; set; } = string.Empty;   // se llena al final, cuando ya están todos los números
 
     // Si el día ya se cerró: quién lo cerró (null = todavía no se ha cerrado)
@@ -43,6 +46,7 @@ public class GestorCierre
 
     private readonly CierreCD cierreCD = new CierreCD();
     private readonly PedidoCD pedidoCD = new PedidoCD();
+    private readonly GestorCuadre gestorCuadre = new GestorCuadre();
 
     // TODO: Llamadas asíncronas con progreso y cancelación - Arma el reporte paso a paso:
     // IProgress avisa a la pantalla cómo va (barra) y CancellationToken permite detenerlo con el botón Cancelar
@@ -58,12 +62,16 @@ public class GestorCierre
             List<_VentaProducto> productos = await cierreCD.ObtenerVentasPorProductoAsync(dia);
             await Pausa(token);
 
-            progreso.Report(new AvanceCierre(55, "Revisando si el día ya se cerró…"));
+            progreso.Report(new AvanceCierre(50, "Revisando los cierres de turno de los cajeros…"));
+            List<CuadreRegistrado> cuadres = await gestorCuadre.ObtenerDelDiaAsync(dia);
+            await Pausa(token);
+
+            progreso.Report(new AvanceCierre(65, "Revisando si el día ya se cerró…"));
             _Cierre? cierre = await cierreCD.ObtenerPorFechaAsync(dia);
             await Pausa(token);
 
-            progreso.Report(new AvanceCierre(75, "Calculando totales por categoría y por cajero…"));
-            ReporteCierre reporte = Calcular(dia, pedidos, productos, cierre);
+            progreso.Report(new AvanceCierre(80, "Calculando totales por categoría y por cajero…"));
+            ReporteCierre reporte = Calcular(dia, pedidos, productos, cuadres, cierre);
             await Pausa(token);
 
             progreso.Report(new AvanceCierre(100, "Reporte listo."));
@@ -79,7 +87,8 @@ public class GestorCierre
     private static Task Pausa(CancellationToken token) => Task.Delay(350, token);
 
     // TODO: Colecciones (Dictionary) - Agrupa lo vendido por categoría y por cajero
-    private static ReporteCierre Calcular(DateTime dia, List<_Pedido> pedidos, List<_VentaProducto> productos, _Cierre? cierre)
+    private static ReporteCierre Calcular(DateTime dia, List<_Pedido> pedidos, List<_VentaProducto> productos,
+                                          List<CuadreRegistrado> cuadres, _Cierre? cierre)
     {
         int cobrados = 0, cancelados = 0, porEntregar = 0;
         decimal total = 0, descuentos = 0;
@@ -115,6 +124,31 @@ public class GestorCierre
             porCategoria[categoria] = porCategoria.GetValueOrDefault(categoria) + v.Importe;
         }
 
+        // Cajeros que cobraron algo después de su último cierre de turno (o que nunca cerraron turno)
+        var ultimaVenta = new Dictionary<int, (string Nombre, DateTime Hora)>();
+        foreach (_Pedido p in pedidos)
+        {
+            if (p.Estado == (int)EstadoPedido.Cancelado) continue;
+            if (!ultimaVenta.TryGetValue(p.IdUsuario, out var actual) || p.FechaHora > actual.Hora)
+                ultimaVenta[p.IdUsuario] = (p.NombreCajero, p.FechaHora);
+        }
+
+        var ultimoCuadre = new Dictionary<int, DateTime>();
+        decimal diferenciaCajas = 0;
+        foreach (CuadreRegistrado c in cuadres)
+        {
+            diferenciaCajas += c.Diferencia;
+            if (!ultimoCuadre.TryGetValue(c.IdUsuario, out DateTime hora) || c.FechaHora > hora)
+                ultimoCuadre[c.IdUsuario] = c.FechaHora;
+        }
+
+        var sinCuadre = new List<string>();
+        foreach (KeyValuePair<int, (string Nombre, DateTime Hora)> par in ultimaVenta)
+        {
+            if (!ultimoCuadre.TryGetValue(par.Key, out DateTime horaCuadre) || par.Value.Hora > horaCuadre)
+                sinCuadre.Add(par.Value.Nombre);
+        }
+
         var reporte = new ReporteCierre
         {
             Fecha = dia.Date,
@@ -125,6 +159,9 @@ public class GestorCierre
             TotalVendido = total,
             PorCategoria = porCategoria,
             PorCajero = porCajero,
+            Cuadres = cuadres,
+            DiferenciaCajas = diferenciaCajas,
+            CajerosSinCuadre = sinCuadre,
             CerradoPor = cierre?.NombreUsuario
         };
         reporte.Texto = ArmarTexto(reporte, pedidos, productos);
@@ -170,6 +207,21 @@ public class GestorCierre
             sb.AppendLine(Fila($"  {par.Key} ({par.Value.Pedidos} {(par.Value.Pedidos == 1 ? "pedido" : "pedidos")})",
                                Dinero(par.Value.Total)));
         if (r.PorCajero.Count == 0) sb.AppendLine("  (sin ventas)");
+        sb.AppendLine(linea);
+
+        sb.AppendLine("CIERRES DE TURNO (cuadre de caja)");
+        foreach (CuadreRegistrado c in r.Cuadres)
+        {
+            sb.AppendLine($"  {c.FechaHora.ToString("hh:mm tt", culturaRD)} · {c.Cajero} · {c.Pedidos} {(c.Pedidos == 1 ? "pedido" : "pedidos")}");
+            sb.AppendLine(Fila("    Según el sistema", Dinero(c.TotalSistema)));
+            sb.AppendLine(Fila("    Contó", Dinero(c.EfectivoContado)));
+            sb.AppendLine($"    {GestorCuadre.DescribirDiferencia(c.Diferencia)}{(c.Nota != null ? $" · {c.Nota}" : "")}");
+        }
+        if (r.Cuadres.Count == 0) sb.AppendLine("  (ningún cajero ha cerrado turno)");
+        if (r.Cuadres.Count > 0)
+            sb.AppendLine(Fila("  Diferencia total de cajas", Dinero(r.DiferenciaCajas)));
+        foreach (string nombre in r.CajerosSinCuadre)
+            sb.AppendLine($"  ⚠ {nombre} tiene ventas sin cerrar turno");
         sb.AppendLine(linea);
 
         sb.AppendLine("PRODUCTOS VENDIDOS");

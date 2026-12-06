@@ -141,6 +141,25 @@ public partial class FrmPrincipal : Form
 
         if (respuesta != DialogResult.Yes) return;
 
+        CerrarSesionYPedirLogin();
+    }
+
+    // Cierre de turno: el cajero cuadra el efectivo de sus ventas y después se cierra su sesión
+    private void btnCerrarTurno_Click(object? sender, EventArgs e)
+    {
+        if (HayPedidoSinTerminar()) return;
+
+        using (FrmCuadre cuadre = new FrmCuadre())
+        {
+            if (cuadre.ShowDialog(this) != DialogResult.OK) return;
+        }
+
+        CerrarSesionYPedirLogin();
+    }
+
+    // Cierra la sesión actual y vuelve a pedir usuario y contraseña
+    private void CerrarSesionYPedirLogin()
+    {
         Sesion.Cerrar();
         Hide();
 

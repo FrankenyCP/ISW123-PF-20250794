@@ -34,6 +34,7 @@
             pnlNumeros = new Panel();
             lblEstadoCierre = new Label();
             lblDescuentos = new Label();
+            lblCajas = new Label();
             lblPorEntregar = new Label();
             lblCancelados = new Label();
             lblPedidos = new Label();
@@ -170,6 +171,7 @@
             // 
             pnlNumeros.Controls.Add(lblEstadoCierre);
             pnlNumeros.Controls.Add(lblDescuentos);
+            pnlNumeros.Controls.Add(lblCajas);
             pnlNumeros.Controls.Add(lblPorEntregar);
             pnlNumeros.Controls.Add(lblCancelados);
             pnlNumeros.Controls.Add(lblPedidos);
@@ -241,13 +243,23 @@
             lblDescuentos.TabIndex = 0;
             lblDescuentos.Text = "Descuentos dados: RD$ 0.00";
             // 
+            // lblCajas
+            // 
+            lblCajas.Font = new Font("Segoe UI", 10F);
+            lblCajas.ForeColor = Color.FromArgb(30, 28, 26);
+            lblCajas.Location = new Point(24, 212);
+            lblCajas.Name = "lblCajas";
+            lblCajas.Size = new Size(300, 48);
+            lblCajas.TabIndex = 0;
+            lblCajas.Text = "Cuadre de cajas: —";
+            // 
             // lblEstadoCierre
             // 
             lblEstadoCierre.Font = new Font("Segoe UI Semibold", 10F);
             lblEstadoCierre.ForeColor = Color.FromArgb(30, 28, 26);
-            lblEstadoCierre.Location = new Point(24, 226);
+            lblEstadoCierre.Location = new Point(24, 266);
             lblEstadoCierre.Name = "lblEstadoCierre";
-            lblEstadoCierre.Size = new Size(300, 70);
+            lblEstadoCierre.Size = new Size(300, 96);
             lblEstadoCierre.TabIndex = 0;
             lblEstadoCierre.Text = "";
             // 
@@ -372,6 +384,7 @@
         private Panel pnlNumeros;
         private Label lblEstadoCierre;
         private Label lblDescuentos;
+        private Label lblCajas;
         private Label lblPorEntregar;
         private Label lblCancelados;
         private Label lblPedidos;

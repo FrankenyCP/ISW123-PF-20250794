@@ -90,6 +90,21 @@ public partial class FrmCierre : Form
         lblPorEntregar.Text = $"Cobrados sin entregar: {r.PorEntregar}";
         lblPorEntregar.ForeColor = r.PorEntregar > 0 ? Tema.Ambar : Tema.Texto;
         lblDescuentos.Text = "Descuentos dados: RD$ " + r.Descuentos.ToString("N2", culturaRD);
+
+        // Cuadre de cajas: la suma de sobrantes y faltantes de los cierres de turno
+        if (r.Cuadres.Count == 0)
+        {
+            lblCajas.Text = "Cuadre de cajas: ningún turno cerrado";
+            lblCajas.ForeColor = Tema.Ambar;
+        }
+        else
+        {
+            lblCajas.Text = $"Cuadre de cajas ({r.Cuadres.Count} turnos): {GestorCuadre.DescribirDiferencia(r.DiferenciaCajas).ToLower()}";
+            lblCajas.ForeColor = r.DiferenciaCajas == 0 ? Tema.Oliva : r.DiferenciaCajas > 0 ? Tema.Ambar : Tema.Error;
+        }
+        if (r.CajerosSinCuadre.Count > 0)
+            lblCajas.Text += $"\nSin cerrar turno: {string.Join(", ", r.CajerosSinCuadre)}";
+
         txtReporte.Text = r.Texto;
 
         if (r.YaCerrado)
@@ -118,6 +133,8 @@ public partial class FrmCierre : Form
         lblPorEntregar.Text = "Cobrados sin entregar: —";
         lblPorEntregar.ForeColor = Tema.Texto;
         lblDescuentos.Text = "Descuentos dados: —";
+        lblCajas.Text = "Cuadre de cajas: —";
+        lblCajas.ForeColor = Tema.Texto;
         lblEstadoCierre.Text = string.Empty;
         lblMensaje.Text = string.Empty;
         btnImprimir.Enabled = false;
@@ -147,6 +164,8 @@ public partial class FrmCierre : Form
                        $"RD$ {reporte.TotalVendido.ToString("N2", culturaRD)}?";
         if (reporte.PorEntregar > 0)
             aviso += $"\n\nOjo: hay {reporte.PorEntregar} pedido(s) cobrado(s) sin entregar.";
+        if (reporte.CajerosSinCuadre.Count > 0)
+            aviso += $"\n\nOjo: no han cerrado su turno: {string.Join(", ", reporte.CajerosSinCuadre)}.";
         if (reporte.Fecha == DateTime.Today)
             aviso += "\n\nDespués del cierre la Caja no podrá cobrar más pedidos hoy.";
 
