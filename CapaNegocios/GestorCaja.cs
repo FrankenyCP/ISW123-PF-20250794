@@ -4,7 +4,8 @@ using Microsoft.Data.SqlClient;
 
 namespace CapaNegocios;
 
-// TODO: Tipos (record) - Resultado de cobrar o cancelar: si salió bien, el mensaje, el ticket y la devuelta
+// TODO: Tipos (record) - Resultado de cobrar o cancelar: si salió bien, el mensaje, el ticket y la devuelta.
+// Un record es una clase pequeña que solo sirve para devolver datos juntos; se crea en una sola línea.
 public record ResultadoCobro(bool Exito, string Mensaje, string Ticket = "", decimal Devuelta = 0);
 
 // TODO: Arquitectura en capas - Clase de CapaNegocios; está entre FrmCaja (Presentación) y PedidoCD (Datos)
@@ -21,7 +22,10 @@ public class GestorCaja
     public event EventHandler<PorcionesBajasEventArgs>? PorcionesBajas;
 
     // El menú cargado (todos los productos; la Caja muestra solo los activos)
-    public IReadOnlyList<Producto> Menu => menu;
+    public IReadOnlyList<Producto> Menu
+    {
+        get { return menu; }
+    }
 
     // TODO: Llamadas asíncronas - Trae el menú de la base sin congelar la Caja
     public async Task CargarMenuAsync()
@@ -30,9 +34,23 @@ public class GestorCaja
     }
 
     // Los productos que se venden en una categoría (solo los que están en el menú)
+    // TODO: Lambdas - Requisito del enunciado ("delegados o lambdas para filtrar").
+    // FindAll recorre el menú y se queda con los productos que cumplen la condición.
+    // "p => p.Activo && p.Categoria == categoria" se lee: "cada producto p tal que esté activo y sea de esa categoría".
     public List<Producto> ProductosDe(CategoriaProducto categoria)
     {
         return menu.FindAll(p => p.Activo && p.Categoria == categoria);
+    }
+
+    // Busca un producto del menú por su Id; si no está, devuelve null
+    private Producto? BuscarProducto(int idProducto)
+    {
+        foreach (Producto producto in menu)
+        {
+            if (producto.IdProducto == idProducto)
+                return producto;
+        }
+        return null;
     }
 
     // RN3: revisa el pedido antes de cobrar; devuelve el error o null si está bien
@@ -77,10 +95,13 @@ public class GestorCaja
         // RN2: otra caja vendió las últimas porciones mientras se armaba este pedido
         if (guardado.IdProductoSinPorciones != 0)
         {
-            Producto? faltante = menu.Find(p => p.IdProducto == guardado.IdProductoSinPorciones);
+            Producto? faltante = BuscarProducto(guardado.IdProductoSinPorciones);
+            string nombre = "un producto";
+            if (faltante != null)
+                nombre = faltante.Nombre;
+
             await CargarMenuAsync();   // se trae lo que de verdad queda
-            return new ResultadoCobro(false,
-                $"Ya no alcanza \"{faltante?.Nombre}\": se vendió en otra caja. Revise el pedido.");
+            return new ResultadoCobro(false, $"Ya no alcanza \"{nombre}\": se vendió en otra caja. Revise el pedido.");
         }
 
         pedido.MarcarPagado(guardado.IdPedido, guardado.FechaHora, montoRecibido);
@@ -133,7 +154,7 @@ public class GestorCaja
     {
         foreach (KeyValuePair<int, int> par in porciones)
         {
-            Producto? producto = menu.Find(p => p.IdProducto == par.Key);
+            Producto? producto = BuscarProducto(par.Key);   // par.Key = Id del producto, par.Value = porciones vendidas
             if (producto == null) continue;
 
             producto.Disponible -= par.Value;
@@ -143,10 +164,11 @@ public class GestorCaja
         }
     }
 
-    // Dispara el evento; el "?." evita un error si nadie está suscrito
+    // Dispara el evento: avisa a todos los que se suscribieron (la Caja y el registro de avisos)
     protected virtual void OnPorcionesBajas(PorcionesBajasEventArgs e)
     {
-        PorcionesBajas?.Invoke(this, e);
+        if (PorcionesBajas != null)          // si nadie está suscrito, no se hace nada
+            PorcionesBajas(this, e);
     }
 
     // Objeto de negocio → fila para PEDIDO

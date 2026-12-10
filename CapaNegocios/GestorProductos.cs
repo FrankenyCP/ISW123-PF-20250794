@@ -42,11 +42,15 @@ public class GestorProductos
         }
 
         // A cada combo se le agregan los productos que lleva
+        // (cada fila de COMBO_DETALLE dice: este combo lleva este producto, tantas veces)
         foreach (_ComboDetalle d in detallesCombos)
         {
-            if (porId.TryGetValue(d.IdCombo, out Producto? encontrado) && encontrado is Combo combo &&
-                porId.TryGetValue(d.IdProducto, out Producto? parte))
+            if (!porId.ContainsKey(d.IdCombo) || !porId.ContainsKey(d.IdProducto))
+                continue;   // el combo o el producto ya no existe
+
+            if (porId[d.IdCombo] is Combo combo)
             {
+                Producto parte = porId[d.IdProducto];
                 combo.Componentes.Add(new ComponenteCombo(parte, d.Cantidad));
             }
         }
@@ -63,16 +67,30 @@ public class GestorProductos
 
         foreach (Producto p in productos)
         {
-            bool coincideNombre = buscado.Length == 0 ||
-                culturaRD.CompareInfo.IndexOf(p.Nombre, buscado,
-                    CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
-
-            bool coincideCategoria = categoria == null || p.Categoria == categoria;
-
-            if (coincideNombre && coincideCategoria)
+            if (CoincideNombre(p, buscado) && CoincideCategoria(p, categoria))
                 resultado.Add(p);
         }
         return resultado;
+    }
+
+    // Si no se escribió nada, sirve cualquiera; si no, el nombre tiene que contener lo escrito
+    // IgnoreCase = no importa mayúscula o minúscula; IgnoreNonSpace = no importan las tildes
+    private static bool CoincideNombre(Producto p, string buscado)
+    {
+        if (buscado.Length == 0)
+            return true;
+
+        int posicion = culturaRD.CompareInfo.IndexOf(p.Nombre, buscado,
+            CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace);
+        return posicion >= 0;   // -1 quiere decir que no lo encontró
+    }
+
+    // Si no se eligió categoría (null = "Todas"), sirve cualquiera
+    private static bool CoincideCategoria(Producto p, CategoriaProducto? categoria)
+    {
+        if (categoria == null)
+            return true;
+        return p.Categoria == categoria;
     }
 
     // Guarda el producto: si no tiene Id es nuevo (INSERT); si ya tiene, se edita (UPDATE)
@@ -99,22 +117,22 @@ public class GestorProductos
             }
             else
             {
-                guardado = p.IdProducto == 0
-                    ? await productoCD.InsertarAsync(fila)
-                    : await productoCD.EditarAsync(fila);
+                if (p.IdProducto == 0)
+                    guardado = await productoCD.InsertarAsync(fila);   // nuevo
+                else
+                    guardado = await productoCD.EditarAsync(fila);     // ya existía
             }
 
-            return guardado
-                ? new ResultadoOperacion(true, $"\"{p.Nombre.Trim()}\" se guardó correctamente.")
-                : new ResultadoOperacion(false, "No se encontró el producto. Actualice la lista.");
-        }
-        catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
-        {
-            // 2627 y 2601 = SQL Server rechazó un nombre repetido (la restricción UNIQUE del nombre)
-            return new ResultadoOperacion(false, $"Ya existe un producto llamado \"{p.Nombre.Trim()}\".");
+            if (!guardado)
+                return new ResultadoOperacion(false, "No se encontró el producto. Actualice la lista.");
+            return new ResultadoOperacion(true, $"\"{p.Nombre.Trim()}\" se guardó correctamente.");
         }
         catch (SqlException ex)
         {
+            // 2627 y 2601 = SQL Server rechazó un nombre repetido (la restricción UNIQUE del nombre)
+            if (ex.Number == 2627 || ex.Number == 2601)
+                return new ResultadoOperacion(false, $"Ya existe un producto llamado \"{p.Nombre.Trim()}\".");
+
             throw new ErrorConexionException("No se pudo guardar el producto.", ex);
         }
     }
@@ -125,9 +143,9 @@ public class GestorProductos
         try
         {
             bool hecho = await productoCD.EliminarAsync(p.IdProducto);
-            return hecho
-                ? new ResultadoOperacion(true, $"\"{p.Nombre}\" se sacó del menú.")
-                : new ResultadoOperacion(false, "No se encontró el producto. Actualice la lista.");
+            if (!hecho)
+                return new ResultadoOperacion(false, "No se encontró el producto. Actualice la lista.");
+            return new ResultadoOperacion(true, $"\"{p.Nombre}\" se sacó del menú.");
         }
         catch (SqlException ex)
         {
@@ -187,7 +205,9 @@ public class GestorProductos
     // Objeto de negocio → fila de la base, para guardarla (el combo guarda 0 en disponible)
     private static _Producto ConvertirAFila(Producto p)
     {
-        int disponible = p is Combo ? 0 : p.Disponible;
+        int disponible = p.Disponible;
+        if (p is Combo)
+            disponible = 0;   // el combo no tiene porciones propias: usa las de sus productos
         return new _Producto(p.IdProducto, p.Nombre.Trim(), (int)p.Categoria,
                              (int)p.Tipo, p.Precio, disponible, p.Activo);
     }

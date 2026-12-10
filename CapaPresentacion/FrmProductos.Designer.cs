@@ -165,6 +165,7 @@
             txtBuscar.Size = new Size(198, 20);
             txtBuscar.TabIndex = 0;
             txtBuscar.TextChanged += Filtros_Cambiaron;
+            txtBuscar.KeyPress += txtSoloLetras_KeyPress;
             txtBuscar.Enter += txtCampo_FocoCambio;
             txtBuscar.Leave += txtCampo_FocoCambio;
             // 

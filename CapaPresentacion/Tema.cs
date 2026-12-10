@@ -36,7 +36,10 @@ internal static class Tema
     }
 
     // Convierte una medida pensada al 100 % a la escala de esta pantalla. Ej.: E(100) = 125 al 125 %
-    public static int E(int valor) => (int)Math.Round(valor * Escala);
+    public static int E(int valor)
+    {
+        return (int)Math.Round(valor * Escala);
+    }
 
     // Dibuja el borde de una caja de texto con relieve hundido (2px con bisel), como el software clásico:
     // sombra arriba/izquierda y luz abajo/derecha, para que el campo se vea "metido" en la pantalla.
@@ -49,7 +52,10 @@ internal static class Tema
         // Línea de afuera
         if (conError || campo.ContainsFocus)
         {
-            using Pen marco = new Pen(conError ? Error : Acento, 1);
+            Color color = Acento;      // con el foco: verde
+            if (conError)
+                color = Error;         // con error: rojo
+            using Pen marco = new Pen(color, 1);
             g.DrawRectangle(marco, 0, 0, der, abajo);
         }
         else

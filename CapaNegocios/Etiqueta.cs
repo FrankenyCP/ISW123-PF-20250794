@@ -20,10 +20,17 @@ public static class ExtensionesEnum
     // TODO: Reflection - Revisa en tiempo de ejecución si el valor tiene [Etiqueta] y devuelve su texto
     public static string ObtenerEtiqueta(this Enum valor)
     {
+        // 1. Se busca el valor dentro de su enum (ej.: el campo "DocenteEmpleado" de TipoCliente)
         FieldInfo? campo = valor.GetType().GetField(valor.ToString());
-        Etiqueta? etiqueta = campo?.GetCustomAttribute<Etiqueta>();
+        if (campo == null)
+            return valor.ToString();   // un número que no es ningún valor del enum
 
-        // Si el valor no tiene etiqueta, se usa su nombre normal (ej. "Desayuno")
-        return etiqueta?.Texto ?? valor.ToString();
+        // 2. Se le pregunta si tiene el atributo [Etiqueta] pegado
+        Etiqueta? etiqueta = campo.GetCustomAttribute<Etiqueta>();
+        if (etiqueta == null)
+            return valor.ToString();   // no tiene etiqueta: se usa su nombre normal (ej. "Desayuno")
+
+        // 3. Tiene etiqueta: se devuelve su texto (ej. "Docente / Empleado")
+        return etiqueta.Texto;
     }
 }

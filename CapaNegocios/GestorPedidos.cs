@@ -7,19 +7,22 @@ namespace CapaNegocios;
 // Un pedido que ya está guardado en la base (Pagado, Entregado o Cancelado), tal como se ve en Pedidos del día
 public class PedidoRegistrado
 {
-    public int IdPedido { get; init; }
-    public DateTime FechaHora { get; init; }
-    public string Cajero { get; init; } = string.Empty;
-    public TipoCliente Cliente { get; init; }
+    public int IdPedido { get; set; }
+    public DateTime FechaHora { get; set; }
+    public string Cajero { get; set; } = string.Empty;
+    public TipoCliente Cliente { get; set; }
     public EstadoPedido Estado { get; internal set; }   // solo CapaNegocios lo cambia (al entregar)
-    public decimal Subtotal { get; init; }
-    public decimal Descuento { get; init; }
-    public decimal Total { get; init; }
-    public decimal? MontoRecibido { get; init; }
-    public string? MotivoCancelacion { get; init; }
+    public decimal Subtotal { get; set; }
+    public decimal Descuento { get; set; }
+    public decimal Total { get; set; }
+    public decimal? MontoRecibido { get; set; }
+    public string? MotivoCancelacion { get; set; }
 
     // RN4: solo un pedido Pagado se puede entregar
-    public bool SePuedeEntregar => Estado == EstadoPedido.Pagado;
+    public bool SePuedeEntregar
+    {
+        get { return Estado == EstadoPedido.Pagado; }
+    }
 }
 
 // TODO: Tipos (record) - Los números de arriba de la pantalla Pedidos del día
@@ -68,25 +71,43 @@ public class GestorPedidos
     // TODO: Búsqueda - Por estado y por texto (número de pedido o cajero), sin importar mayúsculas ni tildes
     public List<PedidoRegistrado> Filtrar(List<PedidoRegistrado> pedidos, EstadoPedido? estado, string texto)
     {
-        string buscado = texto.Trim().TrimStart('#');
+        string buscado = texto.Trim().TrimStart('#');   // "#000012" → "000012"
         var resultado = new List<PedidoRegistrado>();
 
         foreach (PedidoRegistrado p in pedidos)
         {
-            bool coincideEstado = estado == null || p.Estado == estado;
-            bool coincideTexto = buscado.Length == 0
-                || p.IdPedido.ToString() == buscado.TrimStart('0')
-                || Contiene(p.Cajero, buscado);
-
-            if (coincideEstado && coincideTexto)
+            if (CoincideEstado(p, estado) && CoincideTexto(p, buscado))
                 resultado.Add(p);
         }
         return resultado;
     }
 
-    private static bool Contiene(string? texto, string buscado) =>
-        texto != null && culturaRD.CompareInfo.IndexOf(texto, buscado,
-            CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+    // Si no se eligió estado (null = "Todos"), sirve cualquiera
+    private static bool CoincideEstado(PedidoRegistrado p, EstadoPedido? estado)
+    {
+        if (estado == null)
+            return true;
+        return p.Estado == estado;
+    }
+
+    // Coincide si no se escribió nada, si es el número del pedido o si el nombre del cajero lo contiene
+    private static bool CoincideTexto(PedidoRegistrado p, string buscado)
+    {
+        if (buscado.Length == 0)
+            return true;
+        if (p.IdPedido.ToString() == buscado.TrimStart('0'))   // "000012" → "12"
+            return true;
+        return Contiene(p.Cajero, buscado);
+    }
+
+    // TODO: Búsqueda sin importar mayúsculas - "maria" encuentra "María Pérez"
+    // IgnoreCase = no importa mayúscula o minúscula; IgnoreNonSpace = no importan las tildes
+    private static bool Contiene(string texto, string buscado)
+    {
+        int posicion = culturaRD.CompareInfo.IndexOf(texto, buscado,
+            CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace);
+        return posicion >= 0;   // -1 quiere decir que no lo encontró
+    }
 
     // Números del día: cuántos pedidos, cuánto se vendió (pagados + entregados), cuántos faltan por entregar
     public ResumenDia Resumir(List<PedidoRegistrado> pedidos)

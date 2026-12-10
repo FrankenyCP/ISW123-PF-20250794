@@ -92,7 +92,8 @@ public partial class FrmLogin : Form
         lblMensaje.Text = string.Empty;
         Panel? anterior = panelConError;
         panelConError = null;
-        anterior?.Invalidate();
+        if (anterior != null)
+            anterior.Invalidate();   // se vuelve a pintar su borde sin el rojo
     }
 
     // Pinta el borde hundido de las cajas de texto (verde con el foco, rojo con error)
@@ -112,7 +113,8 @@ public partial class FrmLogin : Form
     // Al entrar o salir de una caja, se vuelve a pintar su borde (verde cuando tiene el foco)
     private void txtCampo_FocoCambio(object? sender, EventArgs e)
     {
-        (sender as Control)?.Parent?.Invalidate();
+        TextBox caja = (TextBox)sender!;
+        caja.Parent!.Invalidate();   // el borde lo pinta el panel que contiene la caja
     }
 
     // Cuando el usuario vuelve a escribir, se quita el mensaje de error

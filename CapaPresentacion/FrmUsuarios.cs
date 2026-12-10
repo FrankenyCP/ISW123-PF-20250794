@@ -91,13 +91,33 @@ public partial class FrmUsuarios : Form
                 && !u.NombreUsuario.Contains(buscado, StringComparison.CurrentCultureIgnoreCase))
                 continue;
 
-            string nombre = u.IdUsuario == Sesion.IdUsuario ? $"{u.NombreCompleto} (usted)" : u.NombreCompleto;
-            string estado = !u.Activo ? "Desactivado" : u.DebeCambiarClave ? "Clave temporal" : "Activo";
+            string nombre = u.NombreCompleto;
+            if (u.IdUsuario == Sesion.IdUsuario)
+                nombre += " (usted)";   // el que está usando el sistema
+
+            string estado;
+            Color colorEstado;
+            if (!u.Activo)
+            {
+                estado = "Desactivado";
+                colorEstado = Tema.Error;
+            }
+            else if (u.DebeCambiarClave)
+            {
+                estado = "Clave temporal";
+                colorEstado = Tema.Ambar;
+            }
+            else
+            {
+                estado = "Activo";
+                colorEstado = Tema.Oliva;
+            }
+
             int indice = dgvUsuarios.Rows.Add(nombre, u.NombreUsuario, u.Rol.ToString(), estado);
 
             DataGridViewRow fila = dgvUsuarios.Rows[indice];
             fila.Tag = u;
-            fila.Cells[colEstado.Index].Style.ForeColor = !u.Activo ? Tema.Error : u.DebeCambiarClave ? Tema.Ambar : Tema.Oliva;
+            fila.Cells[colEstado.Index].Style.ForeColor = colorEstado;
             if (!u.Activo)
                 fila.DefaultCellStyle.ForeColor = Color.FromArgb(150, 145, 138);
         }
@@ -105,14 +125,23 @@ public partial class FrmUsuarios : Form
         dgvUsuarios.CurrentCell = null;
         llenandoTabla = false;
 
-        int activos = todos.Count(u => u.Activo);
-        int administradores = todos.Count(u => u.Activo && u.Rol == RolUsuario.Administrador);
+        int activos = 0;
+        int administradores = 0;
+        foreach (Usuario u in todos)
+        {
+            if (u.Activo)
+                activos++;
+            if (u.Activo && u.Rol == RolUsuario.Administrador)
+                administradores++;
+        }
         lblActivos.Text = activos.ToString();
         lblAdmins.Text = administradores.ToString();
         lblDesactivados.Text = (todos.Count - activos).ToString();
 
         // Vuelve a marcar el que se estaba editando o el que se acaba de guardar
-        string? buscadoUsuario = usuarioSeleccionar ?? seleccionado?.NombreUsuario;
+        string? buscadoUsuario = usuarioSeleccionar;
+        if (buscadoUsuario == null && seleccionado != null)
+            buscadoUsuario = seleccionado.NombreUsuario;
         if (buscadoUsuario == null) return;
 
         foreach (DataGridViewRow fila in dgvUsuarios.Rows)
@@ -183,11 +212,16 @@ public partial class FrmUsuarios : Form
 
     private async void btnGuardar_Click(object? sender, EventArgs e)
     {
-        if (cboRol.SelectedItem is not RolUsuario rol) return;
+        if (cboRol.SelectedItem == null) return;
+        RolUsuario rol = (RolUsuario)cboRol.SelectedItem;
+
+        int idUsuario = 0;                        // 0 = nuevo
+        if (seleccionado != null)
+            idUsuario = seleccionado.IdUsuario;   // se está editando uno que ya existe
 
         Usuario u = new Usuario
         {
-            IdUsuario = seleccionado?.IdUsuario ?? 0,
+            IdUsuario = idUsuario,
             NombreCompleto = txtNombre.Text,
             NombreUsuario = txtUsuario.Text,
             Rol = rol,
@@ -245,7 +279,10 @@ public partial class FrmUsuarios : Form
     private void MostrarMensaje(string mensaje, bool esError)
     {
         lblMensaje.Text = mensaje;
-        lblMensaje.ForeColor = esError ? Tema.Error : Tema.Oliva;
+        if (esError)
+            lblMensaje.ForeColor = Tema.Error;
+        else
+            lblMensaje.ForeColor = Tema.Oliva;
 
         campoConError = !esError ? null
             : mensaje.Contains("nombre completo", StringComparison.OrdinalIgnoreCase) ? pnlNombre
@@ -301,5 +338,12 @@ public partial class FrmUsuarios : Form
     {
         if (sender is Label etiqueta)
             Tema.DibujarBordeCampo(etiqueta, e.Graphics, false);
+    }
+
+    // Solo deja escribir letras (con tildes y ñ), espacios y teclas como Borrar
+    private void txtSoloLetras_KeyPress(object? sender, KeyPressEventArgs e)
+    {
+        if (!char.IsLetter(e.KeyChar) && e.KeyChar != ' ' && !char.IsControl(e.KeyChar))
+            e.Handled = true;   // la tecla no se escribe
     }
 }

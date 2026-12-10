@@ -117,9 +117,13 @@ public partial class FrmProductos : Form
     // Llena la tabla con lo que coincide con la búsqueda, la categoría y la casilla de inactivos
     private void MostrarLista(string? nombreSeleccionar = null)
     {
-        CategoriaProducto? categoria = cboFiltroCategoria.SelectedItem as CategoriaProducto?;
+        // Categoría elegida en el filtro; si eligieron "Todas", queda null
+        CategoriaProducto? categoria = null;
+        if (cboFiltroCategoria.SelectedItem is CategoriaProducto elegida)
+            categoria = elegida;
         List<Producto> visibles = gestor.Filtrar(todos, txtBuscar.Text, categoria);
 
+        // Lambda para filtrar: se queda con cada producto p que esté activo (en el menú)
         if (!chkInactivos.Checked)
             visibles = visibles.FindAll(p => p.Activo);
 
@@ -127,13 +131,17 @@ public partial class FrmProductos : Form
         dgvProductos.Rows.Clear();
         foreach (Producto p in visibles)
         {
+            string estado = p.Estado;            // Disponible, Por agotarse o Agotado
+            if (!p.Activo)
+                estado = "Fuera del menú";
+
             int indice = dgvProductos.Rows.Add(
                 p.Nombre,
                 p.Categoria.ObtenerEtiqueta(),
                 p.Tipo.ObtenerEtiqueta(),
                 p.Precio.ToString("N2", culturaRD),
                 p.Disponible.ToString(),
-                p.Activo ? p.Estado : "Fuera del menú");
+                estado);
 
             DataGridViewRow fila = dgvProductos.Rows[indice];
             fila.Tag = p;   // cada fila guarda su objeto Producto
@@ -146,7 +154,9 @@ public partial class FrmProductos : Form
         ActualizarResumen(visibles.Count);
 
         // Vuelve a marcar el producto que se estaba editando (o el que se acaba de guardar)
-        string? buscado = nombreSeleccionar ?? seleccionado?.Nombre;
+        string? buscado = nombreSeleccionar;
+        if (buscado == null && seleccionado != null)
+            buscado = seleccionado.Nombre;
         if (buscado == null) return;
 
         foreach (DataGridViewRow fila in dgvProductos.Rows)
@@ -195,9 +205,15 @@ public partial class FrmProductos : Form
         lblMostrando.Text = mostrados.ToString();
         lblEnMenu.Text = enMenu.ToString();
         lblAgotados.Text = agotados.ToString();
-        lblAgotados.ForeColor = agotados > 0 ? Tema.Error : Tema.Texto;
+        if (agotados > 0)
+            lblAgotados.ForeColor = Tema.Error;
+        else
+            lblAgotados.ForeColor = Tema.Texto;
         lblPorAgotarse.Text = porAgotarse.ToString();
-        lblPorAgotarse.ForeColor = porAgotarse > 0 ? Tema.Ambar : Tema.Texto;
+        if (porAgotarse > 0)
+            lblPorAgotarse.ForeColor = Tema.Ambar;
+        else
+            lblPorAgotarse.ForeColor = Tema.Texto;
     }
 
     // Cualquier cambio en la búsqueda, la categoría o la casilla vuelve a filtrar la tabla
@@ -243,7 +259,8 @@ public partial class FrmProductos : Form
             btnArmarCombo.Text = "Armar combo nuevo…";
         }
 
-        HabilitarFicha(p is not Combo);
+        bool esCombo = p is Combo;
+        HabilitarFicha(!esCombo);   // los combos se editan en su propia ventana
         btnDesactivar.Enabled = p.Activo;
         LimpiarMensaje();
     }
@@ -298,13 +315,17 @@ public partial class FrmProductos : Form
     {
         if (seleccionado is Combo) return;   // los combos se guardan desde su ventana
 
-        if (cboTipo.SelectedItem is not TipoProducto tipo ||
-            cboCategoria.SelectedItem is not CategoriaProducto categoria)
+        if (cboTipo.SelectedItem == null || cboCategoria.SelectedItem == null)
             return;
+        TipoProducto tipo = (TipoProducto)cboTipo.SelectedItem;
+        CategoriaProducto categoria = (CategoriaProducto)cboCategoria.SelectedItem;
 
         // TODO: Polimorfismo - Se crea la hija que corresponde al tipo elegido
         Producto p = Producto.Crear(tipo);
-        p.IdProducto = seleccionado?.IdProducto ?? 0;   // 0 = nuevo
+        if (seleccionado != null)
+            p.IdProducto = seleccionado.IdProducto;   // se está editando uno que ya existe
+        else
+            p.IdProducto = 0;                         // 0 = nuevo
         p.Nombre = txtNombre.Text;
         p.Categoria = categoria;
         p.Precio = nudPrecio.Value;
@@ -374,7 +395,10 @@ public partial class FrmProductos : Form
     private void MostrarMensaje(string mensaje, bool esError)
     {
         lblMensaje.Text = mensaje;
-        lblMensaje.ForeColor = esError ? Tema.Error : Tema.Oliva;
+        if (esError)
+            lblMensaje.ForeColor = Tema.Error;
+        else
+            lblMensaje.ForeColor = Tema.Oliva;
 
         // Si el error es del nombre (vacío, muy largo o repetido), su borde se pone rojo
         nombreConError = esError &&
@@ -420,5 +444,12 @@ public partial class FrmProductos : Form
     {
         if (sender is Label etiqueta)
             Tema.DibujarBordeCampo(etiqueta, e.Graphics, false);
+    }
+
+    // Solo deja escribir letras (con tildes y ñ), espacios y teclas como Borrar
+    private void txtSoloLetras_KeyPress(object? sender, KeyPressEventArgs e)
+    {
+        if (!char.IsLetter(e.KeyChar) && e.KeyChar != ' ' && !char.IsControl(e.KeyChar))
+            e.Handled = true;   // la tecla no se escribe
     }
 }

@@ -4,20 +4,21 @@ using Microsoft.Data.SqlClient;
 
 namespace CapaNegocios;
 
-// TODO: Tipos (record) - El turno que se va a cerrar: desde qué hora, cuántos pedidos y cuánto debe haber en la gaveta
+// TODO: Tipos (record) - El turno que se va a cerrar: desde qué hora, cuántos pedidos y cuánto debe haber en la gaveta.
+// Un record es una clase pequeña que solo sirve para llevar datos juntos; se crea en una sola línea.
 public record TurnoActual(DateTime Desde, int Pedidos, decimal TotalSistema);
 
 // Un cierre de turno ya guardado (para mostrarlo en el Cierre del día)
 public class CuadreRegistrado
 {
-    public DateTime FechaHora { get; init; }
-    public int IdUsuario { get; init; }
-    public string Cajero { get; init; } = string.Empty;
-    public int Pedidos { get; init; }
-    public decimal TotalSistema { get; init; }
-    public decimal EfectivoContado { get; init; }
-    public decimal Diferencia { get; init; }
-    public string? Nota { get; init; }
+    public DateTime FechaHora { get; set; }
+    public int IdUsuario { get; set; }
+    public string Cajero { get; set; } = string.Empty;
+    public int Pedidos { get; set; }
+    public decimal TotalSistema { get; set; }
+    public decimal EfectivoContado { get; set; }
+    public decimal Diferencia { get; set; }
+    public string? Nota { get; set; }
 }
 
 // TODO: Arquitectura en capas - Clase de CapaNegocios; está entre FrmCuadre (Presentación) y CuadreCD (Datos)
@@ -32,7 +33,15 @@ public class GestorCuadre
     {
         try
         {
-            DateTime desde = await cuadreCD.UltimoDelDiaAsync(Sesion.IdUsuario, DateTime.Today) ?? DateTime.Today;
+            // El turno empieza en el último cierre de turno de hoy; si no ha cerrado ninguno, desde que empezó el día
+            DateTime? ultimoCierre = await cuadreCD.UltimoDelDiaAsync(Sesion.IdUsuario, DateTime.Today);
+            DateTime desde;
+            if (ultimoCierre == null)
+                desde = DateTime.Today;
+            else
+                desde = ultimoCierre.Value;
+
+            // VentasDesdeAsync devuelve dos datos juntos (una "tupla"): cuántos pedidos y cuánto suman
             (int pedidos, decimal total) = await cuadreCD.VentasDesdeAsync(Sesion.IdUsuario, desde);
             return new TurnoActual(desde, pedidos, total);
         }
@@ -42,13 +51,20 @@ public class GestorCuadre
         }
     }
 
-    // TODO: Switch con patrones - Patrones relacionales (> 0, < 0) para describir la diferencia
-    public static string DescribirDiferencia(decimal diferencia) => diferencia switch
+    // TODO: Switch con patrones - Requisito del enunciado: patrones relacionales (> 0, < 0).
+    // Describe la diferencia entre lo que contó el cajero y lo que dice el sistema. Se lee así:
+    //   - si es 0             → entonces "Cuadra exacto"
+    //   - si es mayor que 0   → entonces sobró dinero
+    //   - si es menor que 0   → entonces faltó dinero (se le quita el signo para mostrarlo)
+    public static string DescribirDiferencia(decimal diferencia)
     {
-        0m => "Cuadra exacto",
-        > 0m => "Sobrante de RD$ " + diferencia.ToString("N2", culturaRD),
-        < 0m => "Faltante de RD$ " + (-diferencia).ToString("N2", culturaRD)
-    };
+        return diferencia switch
+        {
+            0m => "Cuadra exacto",
+            > 0m => "Sobrante de RD$ " + diferencia.ToString("N2", culturaRD),
+            < 0m => "Faltante de RD$ " + (-diferencia).ToString("N2", culturaRD)
+        };
+    }
 
     // Guarda el cierre del turno con lo que contó el cajero
     public async Task<ResultadoOperacion> CerrarTurnoAsync(TurnoActual turno, decimal efectivoContado, string nota)
@@ -65,6 +81,11 @@ public class GestorCuadre
         if (nota.Length > 150)
             return new ResultadoOperacion(false, "La nota no puede pasar de 150 caracteres.");
 
+        // Si no escribió nota, en la base se guarda vacía (NULL)
+        string? notaParaGuardar = null;
+        if (nota.Length > 0)
+            notaParaGuardar = nota;
+
         try
         {
             await cuadreCD.InsertarAsync(new _Cuadre
@@ -73,7 +94,7 @@ public class GestorCuadre
                 Pedidos = turno.Pedidos,
                 TotalSistema = turno.TotalSistema,
                 EfectivoContado = efectivoContado,
-                Nota = nota.Length > 0 ? nota : null
+                Nota = notaParaGuardar
             });
             return new ResultadoOperacion(true, $"Turno cerrado. {DescribirDiferencia(diferencia)}.");
         }

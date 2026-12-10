@@ -19,7 +19,10 @@ public static class RegistroErrores
             var sb = new StringBuilder();
             sb.AppendLine(new string('=', 70));
             sb.AppendLine($"Fecha:   {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
-            sb.AppendLine($"Usuario: {(Sesion.NombreUsuario.Length > 0 ? Sesion.NombreUsuario : "(sin iniciar sesión)")}");
+            string usuario = Sesion.NombreUsuario;
+            if (usuario.Length == 0)
+                usuario = "(sin iniciar sesión)";
+            sb.AppendLine($"Usuario: {usuario}");
             sb.AppendLine($"Error:   {ex.GetType().Name}");
             sb.AppendLine($"Mensaje: {ex.Message}");
             if (ex.InnerException != null)

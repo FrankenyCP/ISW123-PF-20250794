@@ -37,7 +37,12 @@ public static class Ticket
             if (l.Producto is Combo combo)
             {
                 foreach (ComponenteCombo c in combo.Componentes)
-                    sb.AppendLine($"    · {(c.Cantidad > 1 ? $"{c.Cantidad} × " : "")}{c.Producto.Nombre}");
+                {
+                    if (c.Cantidad > 1)
+                        sb.AppendLine($"    · {c.Cantidad} × {c.Producto.Nombre}");   // "· 2 × Mangú"
+                    else
+                        sb.AppendLine($"    · {c.Producto.Nombre}");                  // "· Mangú"
+                }
             }
         }
 
@@ -71,7 +76,10 @@ public static class Ticket
 
         sb.AppendLine(Centrar("CAFETERÍA UNIVERSITARIA"));
         sb.AppendLine(Centrar("Universidad Central del Este"));
-        sb.AppendLine(Centrar(pedido.Estado == EstadoPedido.Cancelado ? "*** PEDIDO CANCELADO ***" : "COPIA"));
+        if (pedido.Estado == EstadoPedido.Cancelado)
+            sb.AppendLine(Centrar("*** PEDIDO CANCELADO ***"));
+        else
+            sb.AppendLine(Centrar("COPIA"));
         sb.AppendLine(linea);
         sb.AppendLine($"Ticket N.º {pedido.IdPedido:D6}");
         sb.AppendLine($"Fecha:   {pedido.FechaHora.ToString("dd/MM/yyyy hh:mm tt", culturaRD)}");
@@ -106,7 +114,11 @@ public static class Ticket
     }
 
     // Dónde queda guardado el .txt de un ticket
-    public static string RutaDe(int idPedido) => Path.Combine(carpeta, $"ticket_{idPedido:D6}.txt");
+    // Ej.: el pedido 12 queda en Tickets\ticket_000012.txt (D6 = rellena con ceros hasta 6 dígitos)
+    public static string RutaDe(int idPedido)
+    {
+        return Path.Combine(carpeta, $"ticket_{idPedido:D6}.txt");
+    }
 
     // TODO: Llamadas asíncronas - Guarda el ticket en Tickets\ticket_000012.txt sin congelar la Caja
     public static async Task<string> GuardarAsync(Pedido pedido, string texto)
@@ -118,7 +130,10 @@ public static class Ticket
     }
 
     // 1,234.50 (formato dominicano)
-    private static string Dinero(decimal valor) => valor.ToString("N2", culturaRD);
+    private static string Dinero(decimal valor)
+    {
+        return valor.ToString("N2", culturaRD);
+    }
 
     // Texto a la izquierda y monto a la derecha, recortando el texto si no cabe
     private static string Columnas(string izquierda, string derecha)

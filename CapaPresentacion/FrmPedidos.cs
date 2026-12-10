@@ -91,9 +91,16 @@ public partial class FrmPedidos : Form
     // Llena la tabla con lo que coincide con el estado y la búsqueda, y actualiza los números de arriba
     private void MostrarLista()
     {
-        int? idSeleccionado = PedidoSeleccionado()?.IdPedido;
+        // Se recuerda qué pedido estaba elegido para volver a marcarlo después (null = ninguno)
+        int? idSeleccionado = null;
+        PedidoRegistrado? elegido = PedidoSeleccionado();
+        if (elegido != null)
+            idSeleccionado = elegido.IdPedido;
 
-        EstadoPedido? estado = cboEstado.SelectedItem as EstadoPedido?;
+        // Estado elegido en la lista; si eligieron "Todos", queda null
+        EstadoPedido? estado = null;
+        if (cboEstado.SelectedItem is EstadoPedido elegidoEnLista)
+            estado = elegidoEnLista;
         List<PedidoRegistrado> visibles = gestor.Filtrar(pedidos, estado, txtBuscar.Text);
 
         dgvPedidos.Rows.Clear();
@@ -134,20 +141,33 @@ public partial class FrmPedidos : Form
         lblPedidos.Text = resumen.Pedidos.ToString();
         lblVendido.Text = resumen.Vendido.ToString("N2", culturaRD);
         lblPorEntregar.Text = resumen.PorEntregar.ToString();
-        lblPorEntregar.ForeColor = resumen.PorEntregar > 0 ? Tema.Ambar : Tema.Texto;
+        if (resumen.PorEntregar > 0)
+            lblPorEntregar.ForeColor = Tema.Ambar;
+        else
+            lblPorEntregar.ForeColor = Tema.Texto;
         lblCancelados.Text = resumen.Cancelados.ToString();
-        lblCancelados.ForeColor = resumen.Cancelados > 0 ? Tema.Error : Tema.Texto;
+        if (resumen.Cancelados > 0)
+            lblCancelados.ForeColor = Tema.Error;
+        else
+            lblCancelados.ForeColor = Tema.Texto;
         ActualizarBotones();
     }
 
     // Verde = entregado, ámbar = pagado (falta entregar), rojo = cancelado
-    private static Color ColorDeEstado(EstadoPedido estado) => estado switch
+    private static Color ColorDeEstado(EstadoPedido estado)
     {
-        EstadoPedido.Entregado => Tema.Oliva,
-        EstadoPedido.Pagado => Tema.Ambar,
-        EstadoPedido.Cancelado => Tema.Error,
-        _ => Tema.Texto
-    };
+        switch (estado)
+        {
+            case EstadoPedido.Entregado:
+                return Tema.Oliva;
+            case EstadoPedido.Pagado:
+                return Tema.Ambar;
+            case EstadoPedido.Cancelado:
+                return Tema.Error;
+            default:
+                return Tema.Texto;
+        }
+    }
 
     private PedidoRegistrado? PedidoSeleccionado()
     {

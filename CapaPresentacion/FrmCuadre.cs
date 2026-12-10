@@ -39,7 +39,11 @@ public partial class FrmCuadre : Form
 
     private decimal LeerContado()
     {
-        return decimal.TryParse(txtContado.Text, NumberStyles.Number, culturaRD, out decimal monto) ? monto : 0;
+        // TryParse intenta convertir el texto en número; si no puede (está vacío o mal escrito) devuelve false
+        decimal monto;
+        if (decimal.TryParse(txtContado.Text, NumberStyles.Number, culturaRD, out monto))
+            return monto;
+        return 0;
     }
 
     // Mientras escribe lo que contó, se ve si cuadra, sobra o falta
@@ -48,11 +52,20 @@ public partial class FrmCuadre : Form
         if (turno == null) return;
 
         decimal diferencia = LeerContado() - turno.TotalSistema;
-        lblDiferencia.Text = txtContado.Text.Trim().Length == 0 ? "Escriba cuánto contó." : GestorCuadre.DescribirDiferencia(diferencia);
-        lblDiferencia.ForeColor = txtContado.Text.Trim().Length == 0 ? Tema.Texto
-                                : diferencia == 0 ? Tema.Oliva
-                                : diferencia > 0 ? Tema.Ambar
-                                : Tema.Error;
+        if (txtContado.Text.Trim().Length == 0)
+        {
+            lblDiferencia.Text = "Escriba cuánto contó.";
+            lblDiferencia.ForeColor = Tema.Texto;
+            return;
+        }
+
+        lblDiferencia.Text = GestorCuadre.DescribirDiferencia(diferencia);
+        if (diferencia == 0)
+            lblDiferencia.ForeColor = Tema.Oliva;   // cuadra
+        else if (diferencia > 0)
+            lblDiferencia.ForeColor = Tema.Ambar;   // sobra
+        else
+            lblDiferencia.ForeColor = Tema.Error;   // falta
     }
 
     private void txtContado_TextChanged(object? sender, EventArgs e)

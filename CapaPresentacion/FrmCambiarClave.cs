@@ -28,7 +28,11 @@ public partial class FrmCambiarClave : Form
             }
 
             lblError.Text = resultado.Mensaje;
-            campoConError = resultado.Mensaje.Contains("confirmación") ? pnlConfirmar : pnlNueva;
+            // Se marca en rojo el campo que tiene el problema
+            if (resultado.Mensaje.Contains("confirmación"))
+                campoConError = pnlConfirmar;
+            else
+                campoConError = pnlNueva;
             pnlNueva.Invalidate();
             pnlConfirmar.Invalidate();
         }

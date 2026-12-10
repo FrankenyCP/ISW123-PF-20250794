@@ -33,7 +33,10 @@ public partial class frmCarga : Form
         bool listo = await EjecutarCargaAsync();
 
         // OK = todo bien, se abre el sistema · Cancel = el usuario decidió salir
-        DialogResult = listo ? DialogResult.OK : DialogResult.Cancel;
+        if (listo)
+            DialogResult = DialogResult.OK;
+        else
+            DialogResult = DialogResult.Cancel;
     }
 
     // TODO: Llamadas asíncronas - Los pasos de la carga, uno detrás del otro, con la prueba real de conexión

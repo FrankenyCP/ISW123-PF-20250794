@@ -22,19 +22,44 @@ public abstract class Producto : IComparable<Producto>
     public abstract string Medida { get; }        // "porciones", "unidades" o "combos"
     public abstract int LimitePocas { get; }      // desde cuántas se avisa que quedan pocas
 
-    public bool Agotado => Disponible == 0;
-    public bool QuedanPocas => Disponible > 0 && Disponible <= LimitePocas;
+    // No queda ninguna
+    public bool Agotado
+    {
+        get { return Disponible == 0; }
+    }
+
+    // Quedan algunas, pero ya llegó al límite de aviso (5 porciones o 10 unidades)
+    public bool QuedanPocas
+    {
+        get { return Disponible > 0 && Disponible <= LimitePocas; }
+    }
 
     // Texto que se ve en la columna Estado
-    public string Estado => Agotado ? "Agotado" : QuedanPocas ? "Por agotarse" : "Disponible";
+    public string Estado
+    {
+        get
+        {
+            if (Agotado)
+                return "Agotado";
+            if (QuedanPocas)
+                return "Por agotarse";
+            return "Disponible";
+        }
+    }
 
     // Crea la hija correcta según el tipo que viene de la base de datos
-    public static Producto Crear(TipoProducto tipo) => tipo switch
+    public static Producto Crear(TipoProducto tipo)
     {
-        TipoProducto.ProductoEmpacado => new ProductoEmpacado(),
-        TipoProducto.Combo => new Combo(),
-        _ => new ComidaPreparada()
-    };
+        switch (tipo)
+        {
+            case TipoProducto.ProductoEmpacado:
+                return new ProductoEmpacado();
+            case TipoProducto.Combo:
+                return new Combo();
+            default:
+                return new ComidaPreparada();
+        }
+    }
 
     // Ordena primero por categoría (Desayuno, Almuerzo...) y dentro de cada una por nombre
     public int CompareTo(Producto? otro)
@@ -48,24 +73,48 @@ public abstract class Producto : IComparable<Producto>
     }
 
     // Ej.: "Flan de vainilla · RD$ 90.00 · quedan 3 porciones"
-    public override string ToString() =>
-        $"{Nombre} · RD$ {Precio.ToString("N2", culturaRD)} · quedan {Disponible} {Medida}";
+    public override string ToString()
+    {
+        return $"{Nombre} · RD$ {Precio.ToString("N2", culturaRD)} · quedan {Disponible} {Medida}";
+    }
 }
 
 // TODO: Herencia - Comida que se cocina en la cafetería; se cuenta por porciones
 public class ComidaPreparada : Producto
 {
-    public override TipoProducto Tipo => TipoProducto.ComidaPreparada;
-    public override string Medida => "porciones";
-    public override int LimitePocas => 5;
+    public override TipoProducto Tipo
+    {
+        get { return TipoProducto.ComidaPreparada; }
+    }
+
+    public override string Medida
+    {
+        get { return "porciones"; }
+    }
+
+    public override int LimitePocas
+    {
+        get { return 5; }
+    }
 }
 
 // TODO: Herencia - Producto que llega cerrado (refresco, agua, galletas); se cuenta por unidades
 public class ProductoEmpacado : Producto
 {
-    public override TipoProducto Tipo => TipoProducto.ProductoEmpacado;
-    public override string Medida => "unidades";
-    public override int LimitePocas => 10;
+    public override TipoProducto Tipo
+    {
+        get { return TipoProducto.ProductoEmpacado; }
+    }
+
+    public override string Medida
+    {
+        get { return "unidades"; }
+    }
+
+    public override int LimitePocas
+    {
+        get { return 10; }
+    }
 }
 
 // TODO: Herencia - Combo que arma el administrador con su propio precio; no tiene porciones propias
@@ -78,9 +127,20 @@ public class Combo : Producto
         Categoria = CategoriaProducto.Combo;   // los combos siempre van en la pestaña Combos
     }
 
-    public override TipoProducto Tipo => TipoProducto.Combo;
-    public override string Medida => "combos";
-    public override int LimitePocas => 5;
+    public override TipoProducto Tipo
+    {
+        get { return TipoProducto.Combo; }
+    }
+
+    public override string Medida
+    {
+        get { return "combos"; }
+    }
+
+    public override int LimitePocas
+    {
+        get { return 5; }
+    }
 
     // TODO: Polimorfismo - En el combo, Disponible no se guarda: se calcula con lo que queda de cada producto
     // Ej.: el Combo merienda lleva 1 flan; si quedan 3 flanes, solo se pueden vender 3 combos
@@ -94,7 +154,11 @@ public class Combo : Producto
             foreach (ComponenteCombo c in Componentes)
             {
                 if (!c.Producto.Activo) return 0;   // si un producto salió del menú, el combo no se puede vender
-                minimo = Math.Min(minimo, c.Producto.Disponible / c.Cantidad);
+
+                // cuántos combos alcanzan con este producto (ej.: 3 flanes / 1 por combo = 3 combos)
+                int alcanzan = c.Producto.Disponible / c.Cantidad;
+                if (alcanzan < minimo)
+                    minimo = alcanzan;   // el combo depende del producto que menos alcanza
             }
             return minimo;
         }
@@ -113,7 +177,11 @@ public class Combo : Producto
         }
     }
 
-    public decimal Ahorro => PrecioPorSeparado - Precio;
+    // Lo que se ahorra el cliente al comprar el combo
+    public decimal Ahorro
+    {
+        get { return PrecioPorSeparado - Precio; }
+    }
 
     // Ej.: "Mangú con los tres golpes + Jugo natural de chinola"
     public string Contenido
@@ -122,7 +190,12 @@ public class Combo : Producto
         {
             var partes = new List<string>();
             foreach (ComponenteCombo c in Componentes)
-                partes.Add(c.Cantidad > 1 ? $"{c.Cantidad} × {c.Producto.Nombre}" : c.Producto.Nombre);
+            {
+                if (c.Cantidad > 1)
+                    partes.Add($"{c.Cantidad} × {c.Producto.Nombre}");   // "2 × Mangú"
+                else
+                    partes.Add(c.Producto.Nombre);                        // "Mangú"
+            }
             return string.Join(" + ", partes);
         }
     }

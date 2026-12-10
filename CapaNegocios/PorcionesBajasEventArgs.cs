@@ -6,7 +6,10 @@ public class PorcionesBajasEventArgs : EventArgs
     public string NombreProducto { get; }
     public int Quedan { get; }
     public string Medida { get; }
-    public bool Agotado => Quedan == 0;
+    public bool Agotado
+    {
+        get { return Quedan == 0; }
+    }
 
     public PorcionesBajasEventArgs(Producto producto)
     {
@@ -16,7 +19,15 @@ public class PorcionesBajasEventArgs : EventArgs
     }
 
     // Ej.: "Flan de vainilla: quedan 2 porciones" o "Flan de vainilla: AGOTADO"
-    public string Texto => Agotado ? $"{NombreProducto}: AGOTADO" : $"{NombreProducto}: quedan {Quedan} {Medida}";
+    public string Texto
+    {
+        get
+        {
+            if (Agotado)
+                return $"{NombreProducto}: AGOTADO";
+            return $"{NombreProducto}: quedan {Quedan} {Medida}";
+        }
+    }
 }
 
 // TODO: Eventos - Segundo suscriptor del aviso: anota cada aviso en un archivo .txt para el administrador

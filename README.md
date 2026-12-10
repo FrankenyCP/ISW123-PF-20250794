@@ -145,7 +145,8 @@ Cada uno está marcado en el código con un comentario `// TODO: Concepto - …`
 | **async / await** | Todas las consultas a la base (`…Async` en CapaDatos), la pantalla de carga, el guardado del ticket y los reportes |
 | **async con progreso y cancelación** | `GestorCierre.GenerarAsync(dia, IProgress<AvanceCierre>, CancellationToken)` y `FrmCierre` (avance en texto; el botón Actualizar cambia a Detener) |
 | **Evento propio con 2 suscriptores** | `GestorCaja.PorcionesBajas` (`EventHandler<PorcionesBajasEventArgs>`): lo escuchan `FrmCaja.MostrarAvisoPorciones` y `RegistroAvisos.Anotar` |
-| **switch con patrones** | `Pedido.PorcentajeDescuento` (patrón de propiedades), `GestorCuadre.DescribirDiferencia` (patrones relacionales `> 0` / `< 0`), `Producto.Crear`, `FrmPedidos.ColorDeEstado` |
+| **switch con patrones** | `Pedido.PorcentajeDescuento` (patrón de propiedades `{ EstaVacio: true }`) y `GestorCuadre.DescribirDiferencia` (patrones relacionales `> 0` / `< 0`). Los demás son `switch` normales: `Pedido.DescuentoPara`, `Producto.Crear`, `FrmPedidos.ColorDeEstado` |
+| **Lambdas para filtrar** | `GestorCaja.ProductosDe` (`menu.FindAll(p => p.Activo && p.Categoria == categoria)`) y `FrmProductos.MostrarLista` (`FindAll(p => p.Activo)`) |
 | **Dictionary** | `GestorProductos.ObtenerTodosAsync` (productos por número), `Pedido.PorcionesNecesarias`, `GestorCierre` (por categoría y por cajero) |
 | **StringBuilder con formato es-DO** | `Ticket.Generar`, `GestorCierre.ArmarTexto`, `RegistroErrores` |
 | **Búsqueda sin importar mayúsculas** | `GestorProductos.Filtrar` y `GestorPedidos.Filtrar` (también ignoran tildes: "mangu" encuentra "Mangú"), `FrmUsuarios` |

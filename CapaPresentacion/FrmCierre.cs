@@ -51,6 +51,7 @@ public partial class FrmCierre : Form
         dtpFecha.Enabled = false;
 
         // Progress<T> ejecuta esto en la pantalla cada vez que GestorCierre avisa un avance
+        // "avance => { ... }" es una lambda: un método sin nombre que recibe el avance y lo muestra
         var progreso = new Progress<AvanceCierre>(avance =>
         {
             lblProgreso.Text = $"{avance.Paso}  {avance.Porcentaje} %";
@@ -92,7 +93,10 @@ public partial class FrmCierre : Form
         lblPedidos.Text = r.PedidosCobrados.ToString();
         lblCancelados.Text = r.Cancelados.ToString();
         lblPorEntregar.Text = r.PorEntregar.ToString();
-        lblPorEntregar.ForeColor = r.PorEntregar > 0 ? Tema.Ambar : Tema.Texto;
+        if (r.PorEntregar > 0)
+            lblPorEntregar.ForeColor = Tema.Ambar;   // hay pedidos cobrados sin entregar
+        else
+            lblPorEntregar.ForeColor = Tema.Texto;
         lblDescuentos.Text = r.Descuentos.ToString("N2", culturaRD);
 
         // Cuadre de cajas: la suma de sobrantes y faltantes de los cierres de turno
@@ -104,8 +108,16 @@ public partial class FrmCierre : Form
         else
         {
             string diferencia = GestorCuadre.DescribirDiferencia(r.DiferenciaCajas);   // "Faltante de RD$ 50.00"
-            lblCajas.Text = $"{r.Cuadres.Count} turno(s) cerrado(s): {char.ToLower(diferencia[0])}{diferencia[1..]}.";
-            lblCajas.ForeColor = r.DiferenciaCajas == 0 ? Tema.Oliva : r.DiferenciaCajas > 0 ? Tema.Ambar : Tema.Error;
+            string primeraLetra = diferencia.Substring(0, 1).ToLower();   // "F" → "f"
+            string resto = diferencia.Substring(1);                       // "altante de RD$ 50.00"
+            lblCajas.Text = $"{r.Cuadres.Count} turno(s) cerrado(s): {primeraLetra}{resto}.";
+
+            if (r.DiferenciaCajas == 0)
+                lblCajas.ForeColor = Tema.Oliva;   // cuadra
+            else if (r.DiferenciaCajas > 0)
+                lblCajas.ForeColor = Tema.Ambar;   // sobra
+            else
+                lblCajas.ForeColor = Tema.Error;   // falta
         }
         if (r.CajerosSinCuadre.Count > 0)
             lblCajas.Text += $"\nSin cerrar turno: {string.Join(", ", r.CajerosSinCuadre)}";
@@ -183,7 +195,10 @@ public partial class FrmCierre : Form
             if (resultado.Exito)
                 await GenerarAsync();   // se vuelve a generar para que diga "ya cerrado"
             lblMensaje.Text = resultado.Mensaje;
-            lblMensaje.ForeColor = resultado.Exito ? Tema.Oliva : Tema.Error;
+            if (resultado.Exito)
+                lblMensaje.ForeColor = Tema.Oliva;
+            else
+                lblMensaje.ForeColor = Tema.Error;
         }
         catch (ErrorConexionException ex)
         {

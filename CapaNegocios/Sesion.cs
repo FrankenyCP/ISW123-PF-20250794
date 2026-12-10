@@ -8,7 +8,10 @@ public static class Sesion
     public static string NombreUsuario { get; private set; } = string.Empty;
     public static RolUsuario Rol { get; private set; }
 
-    public static bool EsAdministrador => Rol == RolUsuario.Administrador;
+    public static bool EsAdministrador
+    {
+        get { return Rol == RolUsuario.Administrador; }
+    }
 
     public static void Iniciar(int idUsuario, string nombreCompleto, string nombreUsuario, RolUsuario rol)
     {

@@ -429,6 +429,7 @@
             txtNombre.TabIndex = 0;
             txtNombre.MaxLength = 80;
             txtNombre.TextChanged += txtCampo_TextChanged;
+            txtNombre.KeyPress += txtSoloLetras_KeyPress;
             txtNombre.Enter += txtCampo_FocoCambio;
             txtNombre.Leave += txtCampo_FocoCambio;
             // 

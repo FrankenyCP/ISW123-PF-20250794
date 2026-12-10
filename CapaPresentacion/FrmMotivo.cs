@@ -4,7 +4,10 @@
 public partial class FrmMotivo : Form
 {
     // El motivo que escribió la cajera; FrmCaja lo lee después de cerrar la ventana
-    public string Motivo => txtMotivo.Text.Trim();
+    public string Motivo
+    {
+        get { return txtMotivo.Text.Trim(); }
+    }
 
     public FrmMotivo()
     {

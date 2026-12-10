@@ -16,6 +16,7 @@ internal static class ImpresoraTexto
         documento.DocumentName = nombreDocumento;
 
         // Windows llama esto por cada hoja: se dibujan los renglones uno debajo del otro
+        // "(sender, e) => { ... }" es una lambda: un método sin nombre que se suscribe al evento PrintPage
         documento.PrintPage += (sender, e) =>
         {
             if (e.Graphics == null) return;

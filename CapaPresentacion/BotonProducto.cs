@@ -60,14 +60,26 @@ internal class BotonProducto : Button
             g.FillRectangle(brocha, area);
 
         // Borde: verde con el mouse encima, ámbar si quedan pocas, gris normal
-        Color borde = !Enabled ? Tema.BordePanel
-                    : mouseEncima ? Tema.Acento
-                    : Producto.QuedanPocas ? Tema.Ambar
-                    : Tema.BordePanel;
-        using (Pen lapiz = new Pen(borde, Producto.QuedanPocas && Enabled ? 2 : 1))
+        Color borde = Tema.BordePanel;
+        int grosor = 1;
+        if (Enabled && mouseEncima)
+            borde = Tema.Acento;
+        else if (Enabled && Producto.QuedanPocas)
+        {
+            borde = Tema.Ambar;
+            grosor = 2;   // más grueso para que se note el aviso
+        }
+        using (Pen lapiz = new Pen(borde, grosor))
             g.DrawRectangle(lapiz, 0, 0, area.Width - 1, area.Height - 1);
 
-        Color texto = Enabled ? Tema.Texto : Color.FromArgb(150, 145, 138);
+        // Si el producto está agotado (botón desactivado), el texto se ve gris
+        Color texto = Tema.Texto;
+        Color colorPrecio = Tema.Acento;   // el dinero va en verde
+        if (!Enabled)
+        {
+            texto = Color.FromArgb(150, 145, 138);
+            colorPrecio = texto;
+        }
         Color suave = Color.FromArgb(120, 114, 106);
         TextFormatFlags varias = TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding;
 
@@ -96,9 +108,11 @@ internal class BotonProducto : Button
         int yPrecio = yQuedan - letraPrecio.Height;
 
         TextRenderer.DrawText(g, "RD$ " + Producto.Precio.ToString("N2", culturaRD), letraPrecio,
-            new Point(x, yPrecio), Enabled ? Tema.Acento : texto, TextFormatFlags.NoPadding);
+            new Point(x, yPrecio), colorPrecio, TextFormatFlags.NoPadding);
 
-        string quedan = Producto.Agotado ? "Agotado" : $"quedan {Producto.Disponible}";
+        string quedan = $"quedan {Producto.Disponible}";
+        if (Producto.Agotado)
+            quedan = "Agotado";
         if (Producto is Combo c && c.Ahorro > 0 && Enabled)
             quedan += $"  ·  ahorra RD$ {c.Ahorro.ToString("N0", culturaRD)}";
 

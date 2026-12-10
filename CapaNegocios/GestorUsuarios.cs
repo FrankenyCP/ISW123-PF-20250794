@@ -62,9 +62,13 @@ public class GestorUsuarios
         // Si el administrador le pone la clave a OTRO usuario, esa clave es temporal: tendrá que cambiarla al entrar
         bool claveTemporal = contrasena.Length > 0 && u.IdUsuario != Sesion.IdUsuario;
 
+        // La contraseña se guarda convertida en código SHA-256; si se dejó vacía, no se cambia
+        string contrasenaHash = string.Empty;
+        if (contrasena.Length > 0)
+            contrasenaHash = contrasena.ToSha256();
+
         var fila = new _Usuario(u.IdUsuario, u.NombreCompleto.Trim(), u.NombreUsuario.Trim().ToLower(),
-                                contrasena.Length > 0 ? contrasena.ToSha256() : string.Empty,
-                                (int)u.Rol, u.Activo, claveTemporal);
+                                contrasenaHash, (int)u.Rol, u.Activo, claveTemporal);
         try
         {
             if (u.IdUsuario == 0)
@@ -77,16 +81,18 @@ public class GestorUsuarios
                 if (contrasena.Length > 0)
                     await usuarioCD.CambiarContrasenaAsync(u.IdUsuario, fila.ContrasenaHash, claveTemporal);
             }
-            return new ResultadoOperacion(true, claveTemporal
-                ? $"Usuario \"{fila.NombreUsuario}\" guardado. Su clave es temporal: la cambiará al entrar."
-                : $"Usuario \"{fila.NombreUsuario}\" guardado.");
-        }
-        catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
-        {
-            return new ResultadoOperacion(false, $"Ya existe el usuario \"{fila.NombreUsuario}\". Escoja otro.");
+            string mensaje = $"Usuario \"{fila.NombreUsuario}\" guardado.";
+            if (claveTemporal)
+                mensaje += " Su clave es temporal: la cambiará al entrar.";
+            return new ResultadoOperacion(true, mensaje);
         }
         catch (SqlException ex)
         {
+            // 2627 y 2601 son los errores de SQL Server cuando se repite un valor UNIQUE:
+            // la tabla USUARIO no deja dos usuarios con el mismo nombre de usuario
+            if (ex.Number == 2627 || ex.Number == 2601)
+                return new ResultadoOperacion(false, $"Ya existe el usuario \"{fila.NombreUsuario}\". Escoja otro.");
+
             throw new ErrorConexionException("No se pudo guardar el usuario.", ex);
         }
     }
@@ -122,6 +128,10 @@ public class GestorUsuarios
         if (nombre.Length > 80)
             return "El nombre completo no puede pasar de 80 caracteres.";
 
+        // Solo letras (con tildes y ñ) y espacios: nada de números ni símbolos
+        if (!Regex.IsMatch(nombre, @"^[\p{L} ]+$"))
+            return "El nombre completo solo puede tener letras y espacios, sin números ni símbolos.";
+
         // Solo letras sin tilde, números, punto y guion bajo; sin espacios (ej.: cajero1, maria.p)
         if (!Regex.IsMatch(usuario, @"^[A-Za-z0-9._]{3,30}$"))
             return "El usuario debe tener de 3 a 30 letras o números, sin espacios ni tildes.";
@@ -142,14 +152,30 @@ public class GestorUsuarios
         if (u.IdUsuario == Sesion.IdUsuario && (!u.Activo || u.Rol != RolUsuario.Administrador))
             return "No puede quitarse a sí mismo el rol de administrador ni desactivarse.";
 
-        // Siempre tiene que quedar un administrador activo
-        bool dejaDeSerAdmin = !u.Activo || u.Rol != RolUsuario.Administrador;
-        Usuario? antes = todos.Find(x => x.IdUsuario == u.IdUsuario);
-        if (!esNuevo && antes is { Rol: RolUsuario.Administrador, Activo: true } && dejaDeSerAdmin
+        // Siempre tiene que quedar un administrador activo:
+        // si este usuario ERA administrador activo y ahora deja de serlo, tiene que haber otro
+        if (!esNuevo && EraAdministradorActivo(todos, u.IdUsuario) && DejaDeSerAdministrador(u)
             && AdministradoresActivos(todos, u.IdUsuario) == 0)
             return "Debe quedar por lo menos un administrador activo.";
 
         return null;
+    }
+
+    // Cómo estaba guardado el usuario antes de este cambio
+    private static bool EraAdministradorActivo(List<Usuario> todos, int idUsuario)
+    {
+        foreach (Usuario x in todos)
+        {
+            if (x.IdUsuario == idUsuario)
+                return x.Activo && x.Rol == RolUsuario.Administrador;
+        }
+        return false;
+    }
+
+    // Con el cambio, queda desactivado o pasa a cajero
+    private static bool DejaDeSerAdministrador(Usuario u)
+    {
+        return !u.Activo || u.Rol != RolUsuario.Administrador;
     }
 
     // Cuántos administradores activos hay sin contar al usuario indicado

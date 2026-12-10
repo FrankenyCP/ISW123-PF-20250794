@@ -17,7 +17,10 @@ public partial class FrmPrincipal : Form
     private FrmCaja? caja = null;
 
     // La Caja está a la vista ahora mismo
-    private bool CajaVisible => caja != null && pnlArea.Controls.Contains(caja);
+    private bool CajaVisible
+    {
+        get { return caja != null && pnlArea.Controls.Contains(caja); }
+    }
 
     public FrmPrincipal()
     {

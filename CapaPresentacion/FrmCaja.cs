@@ -14,7 +14,10 @@ public partial class FrmCaja : Form
     private bool ocupado = false;   // evita cobrar dos veces si se pulsa el botón muy rápido
 
     // FrmPrincipal lo pregunta antes de cambiar de cajero o de pantalla
-    public bool TienePedidoEnCurso => !pedido.EstaVacio;
+    public bool TienePedidoEnCurso
+    {
+        get { return !pedido.EstaVacio; }
+    }
 
     public FrmCaja()
     {
@@ -105,11 +108,21 @@ public partial class FrmCaja : Form
     {
         foreach (Control control in flpCategorias.Controls)
         {
-            if (control is not Button boton) continue;
-            bool activa = boton.Tag is CategoriaProducto c && c == categoriaActual;
-            boton.BackColor = activa ? Tema.Acento : Tema.Secundario;
-            boton.ForeColor = activa ? Color.White : Tema.Texto;
-            boton.FlatAppearance.BorderColor = activa ? Tema.Acento : Tema.BordeCampo;
+            Button boton = (Button)control;                         // en ese panel solo hay botones
+            CategoriaProducto categoria = (CategoriaProducto)boton.Tag!;  // cada botón guarda su categoría en Tag
+
+            if (categoria == categoriaActual)
+            {
+                boton.BackColor = Tema.Acento;                      // la elegida: verde
+                boton.ForeColor = Color.White;
+                boton.FlatAppearance.BorderColor = Tema.Acento;
+            }
+            else
+            {
+                boton.BackColor = Tema.Secundario;                  // las demás: gris claro
+                boton.ForeColor = Tema.Texto;
+                boton.FlatAppearance.BorderColor = Tema.BordeCampo;
+            }
         }
     }
 
@@ -232,15 +245,21 @@ public partial class FrmCaja : Form
         dgvPedido.ClearSelection();
 
         int articulos = pedido.CantidadArticulos;
-        grpPedido.Text = articulos == 0 ? "Pedido nuevo"
-                       : $"Pedido · {articulos} artículo{(articulos == 1 ? "" : "s")}";
+        if (articulos == 0)
+            grpPedido.Text = "Pedido nuevo";
+        else if (articulos == 1)
+            grpPedido.Text = "Pedido · 1 artículo";
+        else
+            grpPedido.Text = $"Pedido · {articulos} artículos";
         ActualizarTotales();
     }
 
     // Clic en −, + o ✕ de una línea
     private void dgvPedido_CellContentClick(object? sender, DataGridViewCellEventArgs e)
     {
-        if (e.RowIndex < 0 || dgvPedido.Rows[e.RowIndex].Tag is not LineaPedido linea) return;
+        if (e.RowIndex < 0) return;   // clic en el encabezado de la tabla
+
+        LineaPedido linea = (LineaPedido)dgvPedido.Rows[e.RowIndex].Tag!;   // cada fila guarda su línea en Tag
 
         try
         {
@@ -279,9 +298,9 @@ public partial class FrmCaja : Form
     // El carnet del estudiante lo revisa la cajera a la vista; el sistema no lo pide.
     private void cboCliente_SelectedIndexChanged(object? sender, EventArgs e)
     {
-        if (cboCliente.SelectedItem is not TipoCliente tipo) return;
+        if (cboCliente.SelectedItem == null) return;
 
-        pedido.Cliente = tipo;
+        pedido.Cliente = (TipoCliente)cboCliente.SelectedItem;
         ActualizarTotales();
     }
 
@@ -300,15 +319,25 @@ public partial class FrmCaja : Form
     // Billetes rápidos: "Exacto" pone el total; los demás ponen ese monto
     private void btnRapido_Click(object? sender, EventArgs e)
     {
-        if (sender is not Button { Tag: string valor }) return;
+        Button boton = (Button)sender!;
+        string valor = (string)boton.Tag!;   // cada botón guarda su monto en Tag ("0" es el botón Exacto)
 
-        decimal monto = valor == "0" ? pedido.Total : decimal.Parse(valor, culturaRD);
+        decimal monto;
+        if (valor == "0")
+            monto = pedido.Total;
+        else
+            monto = decimal.Parse(valor, culturaRD);
+
         txtRecibido.Text = monto.ToString("N2", culturaRD);
     }
 
     private decimal LeerRecibido()
     {
-        return decimal.TryParse(txtRecibido.Text, NumberStyles.Number, culturaRD, out decimal monto) ? monto : 0;
+        // TryParse intenta convertir el texto en número; si no puede (está vacío o mal escrito) devuelve false
+        decimal monto;
+        if (decimal.TryParse(txtRecibido.Text, NumberStyles.Number, culturaRD, out monto))
+            return monto;
+        return 0;
     }
 
     // Subtotal, descuento (RN1), total y devuelta
@@ -426,14 +455,20 @@ public partial class FrmCaja : Form
     private void MostrarAvisoPorciones(object? sender, PorcionesBajasEventArgs e)
     {
         lblAviso.Text = "⚠  " + e.Texto;
-        lblAviso.ForeColor = e.Agotado ? Tema.Error : Tema.Ambar;
+        if (e.Agotado)
+            lblAviso.ForeColor = Tema.Error;   // agotado: rojo
+        else
+            lblAviso.ForeColor = Tema.Ambar;   // quedan pocas: ámbar
         pnlAviso.Visible = true;
     }
 
     private void MostrarMensaje(string mensaje, bool esError)
     {
         lblMensaje.Text = mensaje;
-        lblMensaje.ForeColor = esError ? Tema.Error : Tema.Oliva;
+        if (esError)
+            lblMensaje.ForeColor = Tema.Error;
+        else
+            lblMensaje.ForeColor = Tema.Oliva;
     }
 
     private void LimpiarMensaje()

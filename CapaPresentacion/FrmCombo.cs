@@ -25,7 +25,8 @@ public partial class FrmCombo : Form
         // Solo se pueden meter productos del menú que no sean combos
         foreach (Producto p in menu)
         {
-            if (p is not Combo && p.Activo)
+            bool esCombo = p is Combo;
+            if (!esCombo && p.Activo)
                 cboProducto.Items.Add(p);
         }
         if (cboProducto.Items.Count > 0)
@@ -91,10 +92,18 @@ public partial class FrmCombo : Form
     // Agrega el producto elegido; si ya estaba en el combo, solo le suma la cantidad
     private void btnAgregar_Click(object? sender, EventArgs e)
     {
-        if (cboProducto.SelectedItem is not Producto elegido) return;
+        if (cboProducto.SelectedItem == null) return;
+        Producto elegido = (Producto)cboProducto.SelectedItem;
         int cantidad = (int)nudCantidad.Value;
 
-        ComponenteCombo? yaEsta = combo.Componentes.Find(c => c.Producto.IdProducto == elegido.IdProducto);
+        // Si ese producto ya estaba en el combo, solo se le suma la cantidad
+        ComponenteCombo? yaEsta = null;
+        foreach (ComponenteCombo c in combo.Componentes)
+        {
+            if (c.Producto.IdProducto == elegido.IdProducto)
+                yaEsta = c;
+        }
+
         if (yaEsta != null)
             yaEsta.Cantidad += cantidad;
         else
@@ -143,7 +152,10 @@ public partial class FrmCombo : Form
                           $"Ahorro RD$ {ahorro.ToString("N2", culturaRD)}";
 
         // Verde si el cliente ahorra; rojo si el combo sale igual o más caro
-        lblCalculo.ForeColor = ahorro > 0 ? Tema.Oliva : Tema.Error;
+        if (ahorro > 0)
+            lblCalculo.ForeColor = Tema.Oliva;
+        else
+            lblCalculo.ForeColor = Tema.Error;
     }
 
     private void nudPrecio_ValueChanged(object? sender, EventArgs e)
