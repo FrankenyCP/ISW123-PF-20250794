@@ -54,13 +54,20 @@ public class Pedido : IEnumerable<LineaPedido>
         }
     }
 
-    // TODO: Switch con patrones - RN1: el descuento depende del tipo de cliente
+    // TODO: Switch con patrones - RN1: el descuento del pedido
     // (patrón de propiedades: mira las propiedades del mismo pedido). El carnet lo revisa la cajera a la vista.
     public decimal PorcentajeDescuento => this switch
     {
         { EstaVacio: true } => 0m,                       // sin productos no hay nada que descontar
-        { Cliente: TipoCliente.Estudiante } => 0.10m,
-        { Cliente: TipoCliente.DocenteEmpleado } => 0.05m,
+        { Cliente: var tipo } => DescuentoPara(tipo)     // si hay productos, depende del tipo de cliente
+    };
+
+    // RN1 en un solo lugar: cuánto descuento lleva cada tipo de cliente.
+    // La Caja también lo usa para mostrarlo en la lista de clientes.
+    public static decimal DescuentoPara(TipoCliente tipo) => tipo switch
+    {
+        TipoCliente.Estudiante => 0.10m,
+        TipoCliente.DocenteEmpleado => 0.05m,
         _ => 0m
     };
 

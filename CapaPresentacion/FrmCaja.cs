@@ -263,10 +263,16 @@ public partial class FrmCaja : Form
     }
 
     // El ComboBox muestra "Docente / Empleado" en vez de "DocenteEmpleado"
+    // La lista de clientes muestra el descuento de cada uno: "Estudiante (10 % de descuento)"
     private void cboCliente_Format(object? sender, ListControlConvertEventArgs e)
     {
-        if (e.ListItem is Enum valor)
-            e.Value = valor.ObtenerEtiqueta();
+        if (e.ListItem is TipoCliente tipo)
+        {
+            decimal descuento = Pedido.DescuentoPara(tipo);
+            e.Value = descuento > 0
+                ? $"{tipo.ObtenerEtiqueta()} ({descuento.ToString("P0", culturaRD)} de descuento)"
+                : $"{tipo.ObtenerEtiqueta()} (sin descuento)";
+        }
     }
 
     // RN1: al cambiar el tipo de cliente cambia el descuento.
