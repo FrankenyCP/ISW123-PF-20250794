@@ -61,21 +61,28 @@ public partial class FrmPedidos : Form
         dgvPedidos.ColumnHeadersDefaultCellStyle.BackColor = Tema.Secundario;
         dgvPedidos.ColumnHeadersDefaultCellStyle.SelectionBackColor = Tema.Secundario;
         dgvPedidos.ColumnHeadersDefaultCellStyle.ForeColor = Tema.Texto;
-        dgvPedidos.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
-        dgvPedidos.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
-        dgvPedidos.ColumnHeadersHeight = Tema.E(34);
+        dgvPedidos.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9F);
+        dgvPedidos.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        dgvPedidos.ColumnHeadersHeight = Tema.E(28);
         dgvPedidos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
 
-        dgvPedidos.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+        dgvPedidos.DefaultCellStyle.Font = new Font("Segoe UI", 9F);
         dgvPedidos.DefaultCellStyle.ForeColor = Tema.Texto;
-        dgvPedidos.DefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);
+        dgvPedidos.DefaultCellStyle.BackColor = Color.White;
+        dgvPedidos.DefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);   // verde muy suave
         dgvPedidos.DefaultCellStyle.SelectionForeColor = Tema.Texto;
-        dgvPedidos.DefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
-        dgvPedidos.RowTemplate.Height = Tema.E(32);
+        dgvPedidos.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        dgvPedidos.RowTemplate.Height = Tema.E(28);
         dgvPedidos.GridColor = Tema.BordePanel;
 
-        colNumero.DefaultCellStyle.Font = new Font("Consolas", 10F);
-        colTotal.DefaultCellStyle.Font = new Font("Consolas", 10F);
+        // Filas alternas: una blanca y una crema claro
+        dgvPedidos.AlternatingRowsDefaultCellStyle.BackColor = Tema.FilaAlterna;
+        dgvPedidos.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);
+
+        colNumero.DefaultCellStyle.Font = new Font("Consolas", 9.5F);
+        colTotal.DefaultCellStyle.Font = new Font("Consolas", 9.5F, FontStyle.Bold);
+        colTotal.DefaultCellStyle.ForeColor = Tema.Acento;                 // el dinero va en verde
+        colTotal.DefaultCellStyle.SelectionForeColor = Tema.Acento;
         colTotal.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
         colTotal.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
         colEstado.DefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
@@ -100,13 +107,18 @@ public partial class FrmPedidos : Form
                 p.Cajero,
                 cliente,
                 p.Estado.ToString(),
-                "RD$ " + p.Total.ToString("N2", culturaRD));
+                p.Total.ToString("N2", culturaRD));
 
             DataGridViewRow fila = dgvPedidos.Rows[indice];
             fila.Tag = p;
             fila.Cells[colEstado.Index].Style.ForeColor = ColorDeEstado(p.Estado);
             if (p.Estado == EstadoPedido.Cancelado)
+            {
+                // El cancelado se ve apagado, también su total (no se cobró)
                 fila.DefaultCellStyle.ForeColor = Color.FromArgb(150, 145, 138);
+                fila.Cells[colTotal.Index].Style.ForeColor = Color.FromArgb(150, 145, 138);
+                fila.Cells[colTotal.Index].Style.SelectionForeColor = Color.FromArgb(150, 145, 138);
+            }
         }
 
         // Vuelve a marcar el que estaba elegido
@@ -117,9 +129,14 @@ public partial class FrmPedidos : Form
                 fila.Selected = true;
         }
 
+        // Resumen del día en campos de solo lectura
         ResumenDia resumen = gestor.Resumir(pedidos);
-        lblResumen.Text = $"{resumen.Pedidos} pedidos   ·   RD$ {resumen.Vendido.ToString("N2", culturaRD)} vendido   ·   " +
-                          $"{resumen.PorEntregar} por entregar   ·   {resumen.Cancelados} cancelados";
+        lblPedidos.Text = resumen.Pedidos.ToString();
+        lblVendido.Text = resumen.Vendido.ToString("N2", culturaRD);
+        lblPorEntregar.Text = resumen.PorEntregar.ToString();
+        lblPorEntregar.ForeColor = resumen.PorEntregar > 0 ? Tema.Ambar : Tema.Texto;
+        lblCancelados.Text = resumen.Cancelados.ToString();
+        lblCancelados.ForeColor = resumen.Cancelados > 0 ? Tema.Error : Tema.Texto;
         ActualizarBotones();
     }
 
@@ -255,9 +272,10 @@ public partial class FrmPedidos : Form
         pnlBuscar.Invalidate();
     }
 
-    private void pnlAcciones_Paint(object? sender, PaintEventArgs e)
+    // Los números del resumen se ven como campos hundidos (de solo lectura)
+    private void lblValor_Paint(object? sender, PaintEventArgs e)
     {
-        using Pen lapiz = new Pen(Tema.BordePanel, 1);
-        e.Graphics.DrawLine(lapiz, 0, 0, pnlAcciones.Width, 0);
+        if (sender is Label etiqueta)
+            Tema.DibujarBordeCampo(etiqueta, e.Graphics, false);
     }
 }

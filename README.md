@@ -35,13 +35,13 @@ El administrador arma el menú del día (productos, porciones y combos). Las caj
 |---|---|---|
 | **Carga** | Todos | Prueba la conexión con SQL Server antes de abrir el sistema. Si falla, pregunta si reintentar. |
 | **Inicio de sesión** | Todos | Usuario y contraseña (hash SHA-256). Bloquea la caja 1 minuto después de 3 intentos fallidos. Si la clave es temporal, obliga a cambiarla. |
-| **Principal** | Todos | Menú lateral según el rol, cambio de cajero, fecha, reloj y estado de la conexión. Atajos **F2** (pedido nuevo) y **F5** (cobrar). |
+| **Principal** | Todos | Menú lateral según el rol, cambio de cajero, cierre de turno, fecha, reloj y estado de la conexión. |
 | **Cerrar mi turno** | Todos | El cajero escribe cuánto efectivo contó; el sistema lo compara con lo que cobró en su turno y dice si cuadra, sobra o falta. Si hay diferencia, pide una nota. |
 | **Caja** | Todos | Productos por categoría, pedido con − / + / ✕, tipo de cliente, descuentos, billetes rápidos, devuelta, cobro, ticket imprimible y cancelación con motivo. Avisa cuando quedan pocas porciones. |
 | **Pedidos del día** | Todos | Pedidos de un día con su estado, filtro y búsqueda; marcar *Entregado* y ver o imprimir la copia del ticket. |
 | **Menú y porciones** | Administrador | Crear y editar productos, cambiar precios, reponer porciones, sacar del menú, y armar o editar combos. |
 | **Usuarios** | Administrador | Crear, editar y desactivar usuarios. La clave que pone el administrador es temporal. |
-| **Cierre del día** | Administrador | Reporte con barra de progreso y botón Cancelar; totales por categoría y por cajero; los cuadres de cada turno con su sobrante o faltante; imprimir o PDF; cerrar la caja. |
+| **Cierre del día** | Administrador | Reporte con botón Actualizar que muestra el avance y se puede detener; totales por categoría y por cajero; los cuadres de cada turno con su sobrante o faltante; imprimir o PDF; cerrar la caja. |
 
 ---
 
@@ -143,7 +143,7 @@ Cada uno está marcado en el código con un comentario `// TODO: Concepto - …`
 | **Excepciones propias** (2) | `ErrorConexionException` y `PorcionesInsuficientesException` (RN2) |
 | **try / catch** | En todos los gestores (`SqlException` → `ErrorConexionException`) y en cada pantalla. Manejo global en `Program.cs` con `RegistroErrores`. |
 | **async / await** | Todas las consultas a la base (`…Async` en CapaDatos), la pantalla de carga, el guardado del ticket y los reportes |
-| **async con progreso y cancelación** | `GestorCierre.GenerarAsync(dia, IProgress<AvanceCierre>, CancellationToken)` y `FrmCierre` (barra + botón Cancelar) |
+| **async con progreso y cancelación** | `GestorCierre.GenerarAsync(dia, IProgress<AvanceCierre>, CancellationToken)` y `FrmCierre` (avance en texto; el botón Actualizar cambia a Detener) |
 | **Evento propio con 2 suscriptores** | `GestorCaja.PorcionesBajas` (`EventHandler<PorcionesBajasEventArgs>`): lo escuchan `FrmCaja.MostrarAvisoPorciones` y `RegistroAvisos.Anotar` |
 | **switch con patrones** | `Pedido.PorcentajeDescuento` (patrón de propiedades), `GestorCuadre.DescribirDiferencia` (patrones relacionales `> 0` / `< 0`), `Producto.Crear`, `FrmPedidos.ColorDeEstado` |
 | **Dictionary** | `GestorProductos.ObtenerTodosAsync` (productos por número), `Pedido.PorcionesNecesarias`, `GestorCierre` (por categoría y por cajero) |

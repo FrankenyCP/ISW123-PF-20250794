@@ -11,7 +11,7 @@ public partial class FrmCaja : Form
     private readonly GestorCaja gestor = new GestorCaja();
     private Pedido pedido = new Pedido();
     private CategoriaProducto categoriaActual = CategoriaProducto.Desayuno;
-    private bool ocupado = false;   // evita cobrar dos veces si se pulsa F5 muy rápido
+    private bool ocupado = false;   // evita cobrar dos veces si se pulsa el botón muy rápido
 
     // FrmPrincipal lo pregunta antes de cambiar de cajero o de pantalla
     public bool TienePedidoEnCurso => !pedido.EstaVacio;
@@ -344,8 +344,8 @@ public partial class FrmCaja : Form
         _ = CobrarAsync();
     }
 
-    // Lo llama el botón y también la tecla F5 desde FrmPrincipal
-    public async Task CobrarAsync()
+    // Cobra el pedido: valida, guarda, muestra el ticket y deja la Caja lista para el siguiente
+    private async Task CobrarAsync()
     {
         if (ocupado) return;
         ocupado = true;
@@ -402,17 +402,6 @@ public partial class FrmCaja : Form
         {
             MessageBox.Show(this, ex.Message, "Caja", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
-    }
-
-    // F2: pedido nuevo. Si hay uno a medias, primero hay que cobrarlo o cancelarlo (RN4)
-    public void NuevoPedido()
-    {
-        if (TienePedidoEnCurso)
-        {
-            MostrarMensaje("Primero cobre o cancele el pedido actual.", true);
-            return;
-        }
-        EmpezarPedido();
     }
 
     // Deja la pantalla lista para el siguiente cliente

@@ -83,8 +83,8 @@ public class GestorCierre
         }
     }
 
-    // Pausa corta entre pasos para que la barra se vea avanzar; también es donde se revisa si pulsaron Cancelar
-    private static Task Pausa(CancellationToken token) => Task.Delay(350, token);
+    // Pausa corta entre pasos para que el avance se alcance a leer; también es donde se revisa si pulsaron Detener
+    private static Task Pausa(CancellationToken token) => Task.Delay(150, token);
 
     // TODO: Colecciones (Dictionary) - Agrupa lo vendido por categoría y por cajero
     private static ReporteCierre Calcular(DateTime dia, List<_Pedido> pedidos, List<_VentaProducto> productos,

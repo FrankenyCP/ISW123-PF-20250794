@@ -199,24 +199,6 @@ public partial class FrmPrincipal : Form
         return true;
     }
 
-    // Atajos de teclado: F2 abre la Caja o empieza un pedido nuevo; F5 cobra
-    private void FrmPrincipal_KeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.KeyCode == Keys.F2)
-        {
-            if (CajaVisible) caja!.NuevoPedido();
-            else btnCaja_Click(btnCaja, EventArgs.Empty);
-            e.Handled = true;
-            e.SuppressKeyPress = true;
-        }
-        else if (e.KeyCode == Keys.F5 && CajaVisible)
-        {
-            _ = caja!.CobrarAsync();
-            e.Handled = true;
-            e.SuppressKeyPress = true;
-        }
-    }
-
     private void tmrReloj_Tick(object? sender, EventArgs e)
     {
         ActualizarReloj();

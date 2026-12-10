@@ -68,7 +68,6 @@
             lblMensaje = new Label();
             btnCancelarPedido = new Button();
             btnCobrar = new Button();
-            lblAtajos = new Label();
             pnlVenta.SuspendLayout();
             grpProductos.SuspendLayout();
             pnlAviso.SuspendLayout();
@@ -170,7 +169,7 @@
             grpPedido.Location = new Point(6, 10);
             grpPedido.Name = "grpPedido";
             grpPedido.Padding = new Padding(8, 6, 8, 8);
-            grpPedido.Size = new Size(422, 250);
+            grpPedido.Size = new Size(422, 274);
             grpPedido.TabIndex = 0;
             grpPedido.TabStop = false;
             grpPedido.Text = "Pedido nuevo";
@@ -194,7 +193,7 @@
             dgvPedido.RowHeadersVisible = false;
             dgvPedido.RowHeadersWidth = 51;
             dgvPedido.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvPedido.Size = new Size(406, 214);
+            dgvPedido.Size = new Size(406, 238);
             dgvPedido.TabIndex = 0;
             dgvPedido.CellContentClick += dgvPedido_CellContentClick;
             // 
@@ -273,11 +272,10 @@
             pnlResumen.Controls.Add(grpCobro);
             pnlResumen.Controls.Add(btnCancelarPedido);
             pnlResumen.Controls.Add(btnCobrar);
-            pnlResumen.Controls.Add(lblAtajos);
             pnlResumen.Dock = DockStyle.Bottom;
-            pnlResumen.Location = new Point(6, 260);
+            pnlResumen.Location = new Point(6, 284);
             pnlResumen.Name = "pnlResumen";
-            pnlResumen.Size = new Size(422, 490);
+            pnlResumen.Size = new Size(422, 466);
             pnlResumen.TabIndex = 1;
             // 
             // grpCliente
@@ -654,21 +652,9 @@
             btnCobrar.Name = "btnCobrar";
             btnCobrar.Size = new Size(252, 44);
             btnCobrar.TabIndex = 2;
-            btnCobrar.Text = "COBRAR  (F5)";
+            btnCobrar.Text = "COBRAR";
             btnCobrar.UseVisualStyleBackColor = false;
             btnCobrar.Click += btnCobrar_Click;
-            // 
-            // lblAtajos
-            // 
-            lblAtajos.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblAtajos.Font = new Font("Segoe UI", 8.25F);
-            lblAtajos.ForeColor = Color.FromArgb(120, 114, 106);
-            lblAtajos.Location = new Point(0, 466);
-            lblAtajos.Name = "lblAtajos";
-            lblAtajos.Size = new Size(420, 22);
-            lblAtajos.TabIndex = 0;
-            lblAtajos.Text = "F2 pedido nuevo  ·  F5 cobrar";
-            lblAtajos.TextAlign = ContentAlignment.MiddleRight;
             // 
             // FrmCaja
             // 
@@ -740,6 +726,5 @@
         private Label lblMensaje;
         private Button btnCancelarPedido;
         private Button btnCobrar;
-        private Label lblAtajos;
     }
 }

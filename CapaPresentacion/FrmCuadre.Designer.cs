@@ -28,6 +28,8 @@
         /// </summary>
         private void InitializeComponent()
         {
+            grpNota = new GroupBox();
+            grpCuadre = new GroupBox();
             pnlEncabezado = new Panel();
             lblInstruccion = new Label();
             lblTitulo = new Label();
@@ -47,6 +49,8 @@
             pnlEncabezado.SuspendLayout();
             pnlContado.SuspendLayout();
             pnlNota.SuspendLayout();
+            grpCuadre.SuspendLayout();
+            grpNota.SuspendLayout();
             SuspendLayout();
             // 
             // pnlEncabezado
@@ -82,56 +86,76 @@
             lblInstruccion.TabIndex = 1;
             lblInstruccion.Text = "Cuente el efectivo de sus ventas";
             // 
+            // grpCuadre
+            // 
+            grpCuadre.Controls.Add(lblTurno);
+            grpCuadre.Controls.Add(lblSistemaT);
+            grpCuadre.Controls.Add(lblSistema);
+            grpCuadre.Controls.Add(lblContadoT);
+            grpCuadre.Controls.Add(pnlContado);
+            grpCuadre.Controls.Add(lblDiferencia);
+            grpCuadre.Location = new Point(16, 80);
+            grpCuadre.Size = new Size(468, 198);
+            grpCuadre.TabIndex = 1;
+            grpCuadre.Font = new Font("Segoe UI Semibold", 9.75F);
+            grpCuadre.ForeColor = Color.FromArgb(30, 28, 26);
+            grpCuadre.Name = "grpCuadre";
+            grpCuadre.TabStop = false;
+            grpCuadre.Text = "Cuadre del turno";
+            // 
             // lblTurno
             // 
-            lblTurno.Font = new Font("Segoe UI", 9.5F);
+            lblTurno.Font = new Font("Segoe UI", 9F);
             lblTurno.ForeColor = Color.FromArgb(30, 28, 26);
-            lblTurno.Location = new Point(24, 82);
+            lblTurno.Location = new Point(12, 24);
             lblTurno.Name = "lblTurno";
-            lblTurno.Size = new Size(452, 24);
+            lblTurno.Size = new Size(444, 22);
             lblTurno.TabIndex = 1;
             lblTurno.Text = "Cargando…";
             // 
             // lblSistemaT
             // 
-            lblSistemaT.Font = new Font("Segoe UI Semibold", 10F);
+            lblSistemaT.Font = new Font("Segoe UI Semibold", 9.5F);
             lblSistemaT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblSistemaT.Location = new Point(24, 116);
+            lblSistemaT.Location = new Point(12, 54);
             lblSistemaT.Name = "lblSistemaT";
-            lblSistemaT.Size = new Size(220, 32);
+            lblSistemaT.Size = new Size(210, 32);
             lblSistemaT.TabIndex = 2;
-            lblSistemaT.Text = "Según el sistema";
+            lblSistemaT.Text = "Según el sistema (RD$):";
             lblSistemaT.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblSistema
             // 
-            lblSistema.Font = new Font("Consolas", 16F, FontStyle.Bold);
+            lblSistema.Font = new Font("Consolas", 14F, FontStyle.Bold);
             lblSistema.ForeColor = Color.DarkGreen;
-            lblSistema.Location = new Point(236, 112);
+            lblSistema.Location = new Point(236, 52);
+            lblSistema.BackColor = Color.White;
+            lblSistema.Padding = new Padding(0, 0, 8, 0);
             lblSistema.Name = "lblSistema";
-            lblSistema.Size = new Size(240, 38);
+            lblSistema.Size = new Size(220, 36);
             lblSistema.TabIndex = 3;
-            lblSistema.Text = "RD$ 0.00";
+            lblSistema.Text = "0.00";
             lblSistema.TextAlign = ContentAlignment.MiddleRight;
+            lblSistema.Paint += lblValor_Paint;
             // 
             // lblContadoT
             // 
-            lblContadoT.Font = new Font("Segoe UI Semibold", 9F);
+            lblContadoT.Font = new Font("Segoe UI", 9F);
             lblContadoT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblContadoT.Location = new Point(24, 160);
+            lblContadoT.Location = new Point(12, 96);
             lblContadoT.Name = "lblContadoT";
-            lblContadoT.Size = new Size(452, 22);
+            lblContadoT.Size = new Size(444, 22);
             lblContadoT.TabIndex = 4;
-            lblContadoT.Text = "Efectivo que contó en la gaveta (sin el fondo de caja)";
+            lblContadoT.Text = "Efectivo que contó en la gaveta, sin el fondo de caja (RD$):";
             // 
             // pnlContado
             // 
             pnlContado.BackColor = Color.White;
             pnlContado.Controls.Add(txtContado);
-            pnlContado.Location = new Point(24, 184);
+            pnlContado.Location = new Point(12, 120);
             pnlContado.Name = "pnlContado";
-            pnlContado.Padding = new Padding(9, 8, 9, 8);
-            pnlContado.Size = new Size(452, 44);
+            pnlContado.Padding = new Padding(8, 6, 8, 4);
+            pnlContado.Size = new Size(444, 34);
             pnlContado.TabIndex = 5;
             pnlContado.Click += pnlCampo_Click;
             pnlContado.Paint += pnlCampo_Paint;
@@ -141,12 +165,12 @@
             txtContado.BackColor = Color.White;
             txtContado.BorderStyle = BorderStyle.None;
             txtContado.Dock = DockStyle.Fill;
-            txtContado.Font = new Font("Consolas", 12F);
+            txtContado.Font = new Font("Consolas", 11F, FontStyle.Bold);
             txtContado.ForeColor = Color.FromArgb(30, 28, 26);
-            txtContado.Location = new Point(9, 8);
+            txtContado.Location = new Point(8, 6);
             txtContado.MaxLength = 12;
             txtContado.Name = "txtContado";
-            txtContado.Size = new Size(434, 24);
+            txtContado.Size = new Size(428, 22);
             txtContado.TabIndex = 0;
             txtContado.TextAlign = HorizontalAlignment.Right;
             txtContado.TextChanged += txtContado_TextChanged;
@@ -156,32 +180,45 @@
             // 
             // lblDiferencia
             // 
-            lblDiferencia.Font = new Font("Segoe UI Semibold", 11F);
+            lblDiferencia.Font = new Font("Segoe UI Semibold", 10.5F);
             lblDiferencia.ForeColor = Color.FromArgb(30, 28, 26);
-            lblDiferencia.Location = new Point(24, 234);
+            lblDiferencia.Location = new Point(12, 162);
             lblDiferencia.Name = "lblDiferencia";
-            lblDiferencia.Size = new Size(452, 28);
+            lblDiferencia.Size = new Size(444, 28);
             lblDiferencia.TabIndex = 6;
             lblDiferencia.Text = "Escriba cuánto contó.";
             // 
+            // grpNota
+            // 
+            grpNota.Controls.Add(lblNotaT);
+            grpNota.Controls.Add(pnlNota);
+            grpNota.Location = new Point(16, 286);
+            grpNota.Size = new Size(468, 108);
+            grpNota.TabIndex = 2;
+            grpNota.Font = new Font("Segoe UI Semibold", 9.75F);
+            grpNota.ForeColor = Color.FromArgb(30, 28, 26);
+            grpNota.Name = "grpNota";
+            grpNota.TabStop = false;
+            grpNota.Text = "Explicación";
+            // 
             // lblNotaT
             // 
-            lblNotaT.Font = new Font("Segoe UI Semibold", 9F);
+            lblNotaT.Font = new Font("Segoe UI", 9F);
             lblNotaT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblNotaT.Location = new Point(24, 270);
+            lblNotaT.Location = new Point(12, 24);
             lblNotaT.Name = "lblNotaT";
-            lblNotaT.Size = new Size(452, 22);
+            lblNotaT.Size = new Size(444, 22);
             lblNotaT.TabIndex = 7;
-            lblNotaT.Text = "Nota (obligatoria si sobra o falta dinero)";
+            lblNotaT.Text = "Nota (obligatoria si sobra o falta dinero):";
             // 
             // pnlNota
             // 
             pnlNota.BackColor = Color.White;
             pnlNota.Controls.Add(txtNota);
-            pnlNota.Location = new Point(24, 294);
+            pnlNota.Location = new Point(12, 48);
             pnlNota.Name = "pnlNota";
-            pnlNota.Padding = new Padding(9, 8, 9, 8);
-            pnlNota.Size = new Size(452, 64);
+            pnlNota.Padding = new Padding(8, 6, 8, 4);
+            pnlNota.Size = new Size(444, 52);
             pnlNota.TabIndex = 8;
             pnlNota.Click += pnlCampo_Click;
             pnlNota.Paint += pnlCampo_Paint;
@@ -191,13 +228,13 @@
             txtNota.BackColor = Color.White;
             txtNota.BorderStyle = BorderStyle.None;
             txtNota.Dock = DockStyle.Fill;
-            txtNota.Font = new Font("Segoe UI", 9.5F);
+            txtNota.Font = new Font("Segoe UI", 9F);
             txtNota.ForeColor = Color.FromArgb(30, 28, 26);
-            txtNota.Location = new Point(9, 8);
+            txtNota.Location = new Point(8, 6);
             txtNota.MaxLength = 150;
             txtNota.Multiline = true;
             txtNota.Name = "txtNota";
-            txtNota.Size = new Size(434, 48);
+            txtNota.Size = new Size(428, 42);
             txtNota.TabIndex = 0;
             txtNota.TextChanged += txtNota_TextChanged;
             txtNota.Enter += txtCampo_FocoCambio;
@@ -207,9 +244,9 @@
             // 
             lblError.Font = new Font("Segoe UI", 9F);
             lblError.ForeColor = Color.FromArgb(184, 58, 58);
-            lblError.Location = new Point(24, 362);
+            lblError.Location = new Point(24, 398);
             lblError.Name = "lblError";
-            lblError.Size = new Size(452, 40);
+            lblError.Size = new Size(452, 36);
             lblError.TabIndex = 9;
             // 
             // btnVolver
@@ -222,9 +259,9 @@
             btnVolver.FlatStyle = FlatStyle.Flat;
             btnVolver.Font = new Font("Segoe UI", 9.5F);
             btnVolver.ForeColor = Color.FromArgb(30, 28, 26);
-            btnVolver.Location = new Point(24, 408);
+            btnVolver.Location = new Point(24, 440);
             btnVolver.Name = "btnVolver";
-            btnVolver.Size = new Size(214, 46);
+            btnVolver.Size = new Size(214, 40);
             btnVolver.TabIndex = 11;
             btnVolver.Text = "Volver";
             btnVolver.UseVisualStyleBackColor = false;
@@ -239,9 +276,9 @@
             btnCerrarTurno.FlatStyle = FlatStyle.Flat;
             btnCerrarTurno.Font = new Font("Segoe UI Semibold", 9.5F);
             btnCerrarTurno.ForeColor = Color.White;
-            btnCerrarTurno.Location = new Point(262, 408);
+            btnCerrarTurno.Location = new Point(262, 440);
             btnCerrarTurno.Name = "btnCerrarTurno";
-            btnCerrarTurno.Size = new Size(214, 46);
+            btnCerrarTurno.Size = new Size(214, 40);
             btnCerrarTurno.TabIndex = 10;
             btnCerrarTurno.Text = "Cerrar turno";
             btnCerrarTurno.UseVisualStyleBackColor = false;
@@ -251,20 +288,14 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.White;
+            BackColor = Color.FromArgb(244, 242, 237);
             CancelButton = btnVolver;
-            ClientSize = new Size(500, 474);
+            ClientSize = new Size(500, 496);
             Controls.Add(btnCerrarTurno);
             Controls.Add(btnVolver);
             Controls.Add(lblError);
-            Controls.Add(pnlNota);
-            Controls.Add(lblNotaT);
-            Controls.Add(lblDiferencia);
-            Controls.Add(pnlContado);
-            Controls.Add(lblContadoT);
-            Controls.Add(lblSistema);
-            Controls.Add(lblSistemaT);
-            Controls.Add(lblTurno);
+            Controls.Add(grpCuadre);
+            Controls.Add(grpNota);
             Controls.Add(pnlEncabezado);
             Font = new Font("Segoe UI", 9F);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -282,11 +313,15 @@
             pnlContado.PerformLayout();
             pnlNota.ResumeLayout(false);
             pnlNota.PerformLayout();
+            grpCuadre.ResumeLayout(false);
+            grpNota.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
 
+        private GroupBox grpNota;
+        private GroupBox grpCuadre;
         private Panel pnlEncabezado;
         private Label lblInstruccion;
         private Label lblTitulo;

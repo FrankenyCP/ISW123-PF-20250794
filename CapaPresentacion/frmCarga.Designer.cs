@@ -29,126 +29,152 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmCarga));
+            pnlEncabezado = new Panel();
             lblTitulo = new Label();
             lblSubtitulo = new Label();
+            picLogo = new PictureBox();
             lblEstado = new Label();
             lblPorcentaje = new Label();
-            lblVersion = new Label();
-            pnlProgreso = new Panel();
             pnlBarraFondo = new Panel();
-            pnlEncabezado = new Panel();
-            picLogo = new PictureBox();
+            pnlProgreso = new Panel();
+            lblVersion = new Label();
+            pnlEncabezado.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picLogo).BeginInit();
+            pnlBarraFondo.SuspendLayout();
             SuspendLayout();
-            // 
-            // lblTitulo
-            // 
-            lblTitulo.AutoSize = true;
-            lblTitulo.Location = new Point(55, 63);
-            lblTitulo.Name = "lblTitulo";
-            lblTitulo.Size = new Size(50, 20);
-            lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "label1";
-            // 
-            // lblSubtitulo
-            // 
-            lblSubtitulo.AutoSize = true;
-            lblSubtitulo.Location = new Point(55, 128);
-            lblSubtitulo.Name = "lblSubtitulo";
-            lblSubtitulo.Size = new Size(50, 20);
-            lblSubtitulo.TabIndex = 1;
-            lblSubtitulo.Text = "label2";
-            // 
-            // lblEstado
-            // 
-            lblEstado.AutoSize = true;
-            lblEstado.Location = new Point(55, 190);
-            lblEstado.Name = "lblEstado";
-            lblEstado.Size = new Size(50, 20);
-            lblEstado.TabIndex = 2;
-            lblEstado.Text = "label3";
-            // 
-            // lblPorcentaje
-            // 
-            lblPorcentaje.AutoSize = true;
-            lblPorcentaje.Location = new Point(55, 247);
-            lblPorcentaje.Name = "lblPorcentaje";
-            lblPorcentaje.Size = new Size(50, 20);
-            lblPorcentaje.TabIndex = 3;
-            lblPorcentaje.Text = "label4";
-            // 
-            // lblVersion
-            // 
-            lblVersion.AutoSize = true;
-            lblVersion.Location = new Point(55, 298);
-            lblVersion.Name = "lblVersion";
-            lblVersion.Size = new Size(50, 20);
-            lblVersion.TabIndex = 4;
-            lblVersion.Text = "label5";
-            // 
-            // pnlProgreso
-            // 
-            pnlProgreso.Location = new Point(447, 62);
-            pnlProgreso.Name = "pnlProgreso";
-            pnlProgreso.Size = new Size(200, 100);
-            pnlProgreso.TabIndex = 6;
-            // 
-            // pnlBarraFondo
-            // 
-            pnlBarraFondo.Location = new Point(248, 45);
-            pnlBarraFondo.Name = "pnlBarraFondo";
-            pnlBarraFondo.Size = new Size(86, 57);
-            pnlBarraFondo.TabIndex = 0;
             // 
             // pnlEncabezado
             // 
             pnlEncabezado.BackColor = Color.Gray;
+            pnlEncabezado.Controls.Add(lblTitulo);
+            pnlEncabezado.Controls.Add(lblSubtitulo);
             pnlEncabezado.Location = new Point(0, 0);
             pnlEncabezado.Name = "pnlEncabezado";
-            pnlEncabezado.Size = new Size(640, 64);
-            pnlEncabezado.TabIndex = 7;
+            pnlEncabezado.Size = new Size(640, 72);
+            pnlEncabezado.TabIndex = 0;
+            // 
+            // lblTitulo
+            // 
+            lblTitulo.Font = new Font("Segoe UI Semibold", 14F);
+            lblTitulo.ForeColor = Color.FromArgb(244, 242, 237);
+            lblTitulo.Location = new Point(22, 8);
+            lblTitulo.Name = "lblTitulo";
+            lblTitulo.Size = new Size(500, 32);
+            lblTitulo.TabIndex = 0;
+            lblTitulo.Text = "Cafetería Universitaria";
+            lblTitulo.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lblSubtitulo
+            // 
+            lblSubtitulo.Font = new Font("Segoe UI", 9F);
+            lblSubtitulo.ForeColor = Color.FromArgb(232, 228, 220);
+            lblSubtitulo.Location = new Point(24, 40);
+            lblSubtitulo.Name = "lblSubtitulo";
+            lblSubtitulo.Size = new Size(500, 22);
+            lblSubtitulo.TabIndex = 1;
+            lblSubtitulo.Text = "Sistema de caja · Universidad Central del Este";
+            lblSubtitulo.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // picLogo
             // 
+            picLogo.BackColor = Color.Transparent;
             picLogo.Image = (Image)resources.GetObject("picLogo.Image");
-            picLogo.Location = new Point(255, 82);
+            picLogo.Location = new Point(260, 88);
             picLogo.Name = "picLogo";
-            picLogo.Size = new Size(130, 130);
+            picLogo.Size = new Size(120, 120);
             picLogo.SizeMode = PictureBoxSizeMode.Zoom;
-            picLogo.TabIndex = 8;
+            picLogo.TabIndex = 1;
             picLogo.TabStop = false;
+            // 
+            // lblEstado
+            // 
+            lblEstado.Font = new Font("Segoe UI", 9F);
+            lblEstado.ForeColor = Color.FromArgb(30, 28, 26);
+            lblEstado.Location = new Point(100, 224);
+            lblEstado.Name = "lblEstado";
+            lblEstado.Size = new Size(360, 22);
+            lblEstado.TabIndex = 2;
+            lblEstado.Text = "Iniciando sistema...";
+            lblEstado.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lblPorcentaje
+            // 
+            lblPorcentaje.Font = new Font("Consolas", 10F, FontStyle.Bold);
+            lblPorcentaje.ForeColor = Color.DarkGreen;
+            lblPorcentaje.Location = new Point(460, 224);
+            lblPorcentaje.Name = "lblPorcentaje";
+            lblPorcentaje.Size = new Size(80, 22);
+            lblPorcentaje.TabIndex = 3;
+            lblPorcentaje.Text = "0 %";
+            lblPorcentaje.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // pnlBarraFondo
+            // 
+            pnlBarraFondo.BackColor = Color.White;
+            pnlBarraFondo.BorderStyle = BorderStyle.Fixed3D;
+            pnlBarraFondo.Controls.Add(pnlProgreso);
+            pnlBarraFondo.Location = new Point(100, 250);
+            pnlBarraFondo.Name = "pnlBarraFondo";
+            pnlBarraFondo.Size = new Size(440, 20);
+            pnlBarraFondo.TabIndex = 4;
+            // 
+            // pnlProgreso
+            // 
+            pnlProgreso.BackColor = Color.DarkGreen;
+            pnlProgreso.Dock = DockStyle.Left;
+            pnlProgreso.Location = new Point(0, 0);
+            pnlProgreso.Name = "pnlProgreso";
+            pnlProgreso.Size = new Size(0, 16);
+            pnlProgreso.TabIndex = 0;
+            // 
+            // lblVersion
+            // 
+            lblVersion.BackColor = Color.FromArgb(226, 221, 213);
+            lblVersion.Font = new Font("Segoe UI", 9F);
+            lblVersion.ForeColor = Color.FromArgb(30, 28, 26);
+            lblVersion.Location = new Point(0, 352);
+            lblVersion.Name = "lblVersion";
+            lblVersion.Padding = new Padding(12, 0, 0, 0);
+            lblVersion.Size = new Size(640, 28);
+            lblVersion.TabIndex = 5;
+            lblVersion.Text = "Terminal: CAJA-01    │    Versión 1.0    │    Frankeny Castillo ";
+            lblVersion.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // frmCarga
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
-            Controls.Add(picLogo);
+            BackColor = Color.FromArgb(244, 242, 237);
+            ClientSize = new Size(640, 380);
             Controls.Add(pnlEncabezado);
-            Controls.Add(pnlBarraFondo);
-            Controls.Add(pnlProgreso);
-            Controls.Add(lblVersion);
-            Controls.Add(lblPorcentaje);
+            Controls.Add(picLogo);
             Controls.Add(lblEstado);
-            Controls.Add(lblSubtitulo);
-            Controls.Add(lblTitulo);
+            Controls.Add(lblPorcentaje);
+            Controls.Add(pnlBarraFondo);
+            Controls.Add(lblVersion);
+            DoubleBuffered = true;
+            Font = new Font("Segoe UI", 9F);
+            FormBorderStyle = FormBorderStyle.None;
             Name = "frmCarga";
-            Text = "frmCarga";
+            ShowIcon = false;
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "Cafetería Universitaria";
+            pnlEncabezado.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)picLogo).EndInit();
+            pnlBarraFondo.ResumeLayout(false);
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
 
+        private Panel pnlEncabezado;
         private Label lblTitulo;
         private Label lblSubtitulo;
+        private PictureBox picLogo;
         private Label lblEstado;
         private Label lblPorcentaje;
-        private Label lblVersion;
-        private Panel pnlProgreso;
         private Panel pnlBarraFondo;
-        private Panel pnlEncabezado;
-        private PictureBox picLogo;
+        private Panel pnlProgreso;
+        private Label lblVersion;
     }
 }

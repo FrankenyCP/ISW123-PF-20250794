@@ -26,7 +26,7 @@ public partial class FrmCuadre : Form
                 ? "desde que empezó el día"
                 : "desde las " + turno.Desde.ToString("hh:mm tt", culturaRD);
             lblTurno.Text = $"Pedidos cobrados {desde}: {turno.Pedidos}";
-            lblSistema.Text = "RD$ " + turno.TotalSistema.ToString("N2", culturaRD);
+            lblSistema.Text = turno.TotalSistema.ToString("N2", culturaRD);
             ActualizarDiferencia();
             txtContado.Focus();
         }
@@ -124,5 +124,12 @@ public partial class FrmCuadre : Form
     {
         pnlContado.Invalidate();
         pnlNota.Invalidate();
+    }
+
+    // El total del sistema se ve como un campo hundido (de solo lectura)
+    private void lblValor_Paint(object? sender, PaintEventArgs e)
+    {
+        if (sender is Label etiqueta)
+            Tema.DibujarBordeCampo(etiqueta, e.Graphics, false);
     }
 }

@@ -95,7 +95,7 @@ public partial class FrmLogin : Form
         anterior?.Invalidate();
     }
 
-    // Pinta el borde fino de las cajas de texto (en vez del borde 3D viejo de Windows)
+    // Pinta el borde hundido de las cajas de texto (verde con el foco, rojo con error)
     private void pnlCampo_Paint(object? sender, PaintEventArgs e)
     {
         if (sender is Panel panel)

@@ -54,20 +54,26 @@ public partial class FrmUsuarios : Form
         dgvUsuarios.ColumnHeadersDefaultCellStyle.BackColor = Tema.Secundario;
         dgvUsuarios.ColumnHeadersDefaultCellStyle.SelectionBackColor = Tema.Secundario;
         dgvUsuarios.ColumnHeadersDefaultCellStyle.ForeColor = Tema.Texto;
-        dgvUsuarios.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
-        dgvUsuarios.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
-        dgvUsuarios.ColumnHeadersHeight = Tema.E(34);
+        dgvUsuarios.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9F);
+        dgvUsuarios.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        dgvUsuarios.ColumnHeadersHeight = Tema.E(28);
         dgvUsuarios.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
 
-        dgvUsuarios.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+        dgvUsuarios.DefaultCellStyle.Font = new Font("Segoe UI", 9F);
         dgvUsuarios.DefaultCellStyle.ForeColor = Tema.Texto;
-        dgvUsuarios.DefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);
+        dgvUsuarios.DefaultCellStyle.BackColor = Color.White;
+        dgvUsuarios.DefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);   // verde muy suave
         dgvUsuarios.DefaultCellStyle.SelectionForeColor = Tema.Texto;
-        dgvUsuarios.DefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
-        dgvUsuarios.RowTemplate.Height = Tema.E(32);
+        dgvUsuarios.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        dgvUsuarios.RowTemplate.Height = Tema.E(28);
         dgvUsuarios.GridColor = Tema.BordePanel;
-        colUsuario.DefaultCellStyle.Font = new Font("Consolas", 10F);
-        colEstado.DefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+
+        // Filas alternas: una blanca y una crema claro
+        dgvUsuarios.AlternatingRowsDefaultCellStyle.BackColor = Tema.FilaAlterna;
+        dgvUsuarios.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);
+
+        colUsuario.DefaultCellStyle.Font = new Font("Consolas", 9.5F);
+        colEstado.DefaultCellStyle.Font = new Font("Segoe UI Semibold", 9F);
     }
 
     // Llena la tabla con lo que coincide con la búsqueda (sin importar mayúsculas)
@@ -101,7 +107,9 @@ public partial class FrmUsuarios : Form
 
         int activos = todos.Count(u => u.Activo);
         int administradores = todos.Count(u => u.Activo && u.Rol == RolUsuario.Administrador);
-        lblResumen.Text = $"{activos} usuarios activos  ·  {administradores} administradores  ·  {todos.Count - activos} desactivados";
+        lblActivos.Text = activos.ToString();
+        lblAdmins.Text = administradores.ToString();
+        lblDesactivados.Text = (todos.Count - activos).ToString();
 
         // Vuelve a marcar el que se estaba editando o el que se acaba de guardar
         string? buscadoUsuario = usuarioSeleccionar ?? seleccionado?.NombreUsuario;
@@ -134,7 +142,7 @@ public partial class FrmUsuarios : Form
     private void CargarFicha(Usuario u)
     {
         seleccionado = u;
-        lblFichaTitulo.Text = "Editar usuario";
+        grpFicha.Text = "Editar usuario";
         lblFichaAyuda.Text = u.IdUsuario == Sesion.IdUsuario
             ? "Para cambiar su propia contraseña, escriba una nueva. Vacía = no se cambia."
             : "Si le pone una contraseña nueva, será temporal: tendrá que cambiarla al entrar.";
@@ -153,7 +161,7 @@ public partial class FrmUsuarios : Form
     private void LimpiarFicha()
     {
         seleccionado = null;
-        lblFichaTitulo.Text = "Nuevo usuario";
+        grpFicha.Text = "Nuevo usuario";
         lblFichaAyuda.Text = "La contraseña es obligatoria y temporal: el usuario la cambiará al entrar por primera vez.";
         txtNombre.Clear();
         txtUsuario.Clear();
@@ -288,9 +296,10 @@ public partial class FrmUsuarios : Form
         RepintarCampos();
     }
 
-    private void pnlFicha_Paint(object? sender, PaintEventArgs e)
+    // Los números del resumen se ven como campos hundidos (de solo lectura)
+    private void lblValor_Paint(object? sender, PaintEventArgs e)
     {
-        using Pen lapiz = new Pen(Tema.BordePanel, 1);
-        e.Graphics.DrawLine(lapiz, 0, 0, 0, pnlFicha.Height);
+        if (sender is Label etiqueta)
+            Tema.DibujarBordeCampo(etiqueta, e.Graphics, false);
     }
 }

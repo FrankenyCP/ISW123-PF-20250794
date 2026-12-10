@@ -85,7 +85,7 @@
             // txtTicket
             // 
             txtTicket.BackColor = Color.White;
-            txtTicket.BorderStyle = BorderStyle.FixedSingle;
+            txtTicket.BorderStyle = BorderStyle.Fixed3D;
             txtTicket.Font = new Font("Consolas", 10F);
             txtTicket.ForeColor = Color.FromArgb(30, 28, 26);
             txtTicket.Location = new Point(24, 130);

@@ -177,7 +177,7 @@
             btnCaja.Padding = new Padding(20, 0, 0, 0);
             btnCaja.Size = new Size(260, 50);
             btnCaja.TabIndex = 1;
-            btnCaja.Text = "Caja        (F2)";
+            btnCaja.Text = "Caja";
             btnCaja.TextAlign = ContentAlignment.MiddleLeft;
             btnCaja.UseVisualStyleBackColor = false;
             btnCaja.Click += btnCaja_Click;
@@ -406,14 +406,12 @@
             Controls.Add(pnlMenu);
             Controls.Add(ssEstado);
             Font = new Font("Segoe UI", 9F);
-            KeyPreview = true;
             MinimumSize = new Size(1100, 700);
             Name = "FrmPrincipal";
             ShowIcon = false;
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Cafetería Universitaria";
             WindowState = FormWindowState.Maximized;
-            KeyDown += FrmPrincipal_KeyDown;
             pnlMenu.ResumeLayout(false);
             pnlMarca.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)picLogo).EndInit();

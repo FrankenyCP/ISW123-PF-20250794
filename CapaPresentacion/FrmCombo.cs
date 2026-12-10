@@ -55,23 +55,28 @@ public partial class FrmCombo : Form
         dgvComponentes.ColumnHeadersDefaultCellStyle.BackColor = Tema.Secundario;
         dgvComponentes.ColumnHeadersDefaultCellStyle.SelectionBackColor = Tema.Secundario;
         dgvComponentes.ColumnHeadersDefaultCellStyle.ForeColor = Tema.Texto;
-        dgvComponentes.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
-        dgvComponentes.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
-        dgvComponentes.ColumnHeadersHeight = 40;
+        dgvComponentes.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9F);
+        dgvComponentes.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        dgvComponentes.ColumnHeadersHeight = Tema.E(28);
         dgvComponentes.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
 
-        dgvComponentes.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+        dgvComponentes.DefaultCellStyle.Font = new Font("Segoe UI", 9F);
         dgvComponentes.DefaultCellStyle.ForeColor = Tema.Texto;
-        dgvComponentes.DefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);
+        dgvComponentes.DefaultCellStyle.BackColor = Color.White;
+        dgvComponentes.DefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);   // verde muy suave
         dgvComponentes.DefaultCellStyle.SelectionForeColor = Tema.Texto;
-        dgvComponentes.DefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
-        dgvComponentes.RowTemplate.Height = 38;
+        dgvComponentes.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        dgvComponentes.RowTemplate.Height = Tema.E(28);
         dgvComponentes.GridColor = Tema.BordePanel;
+
+        // Filas alternas: una blanca y una crema claro
+        dgvComponentes.AlternatingRowsDefaultCellStyle.BackColor = Tema.FilaAlterna;
+        dgvComponentes.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);
 
         foreach (DataGridViewColumn columna in new DataGridViewColumn[] { colCantidad, colPrecio, colSubtotal })
         {
             columna.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-            columna.DefaultCellStyle.Font = new Font("Consolas", 10F);
+            columna.DefaultCellStyle.Font = new Font("Consolas", 9.5F);
             columna.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
         }
     }

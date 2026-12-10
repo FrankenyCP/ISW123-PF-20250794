@@ -76,34 +76,42 @@ public partial class FrmProductos : Form
             e.Value = valor.ObtenerEtiqueta();
     }
 
-    // Colores y letras de la tabla, con la misma paleta del login
+    // Colores y letras de la tabla, con la misma paleta de todo el sistema
     private void ConfigurarTabla()
     {
         dgvProductos.EnableHeadersVisualStyles = false;
         dgvProductos.ColumnHeadersDefaultCellStyle.BackColor = Tema.Secundario;
         dgvProductos.ColumnHeadersDefaultCellStyle.SelectionBackColor = Tema.Secundario;
         dgvProductos.ColumnHeadersDefaultCellStyle.ForeColor = Tema.Texto;
-        dgvProductos.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
-        dgvProductos.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
-        dgvProductos.ColumnHeadersHeight = 42;
+        dgvProductos.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9F);
+        dgvProductos.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        dgvProductos.ColumnHeadersHeight = Tema.E(28);
         dgvProductos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
 
-        dgvProductos.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+        dgvProductos.DefaultCellStyle.Font = new Font("Segoe UI", 9F);
         dgvProductos.DefaultCellStyle.ForeColor = Tema.Texto;
-        dgvProductos.DefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);
+        dgvProductos.DefaultCellStyle.BackColor = Color.White;
+        dgvProductos.DefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);   // verde muy suave
         dgvProductos.DefaultCellStyle.SelectionForeColor = Tema.Texto;
-        dgvProductos.DefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
-        dgvProductos.RowTemplate.Height = 40;
+        dgvProductos.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        dgvProductos.RowTemplate.Height = Tema.E(28);
         dgvProductos.GridColor = Tema.BordePanel;
+
+        // Filas alternas: una blanca y una crema claro
+        dgvProductos.AlternatingRowsDefaultCellStyle.BackColor = Tema.FilaAlterna;
+        dgvProductos.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.FromArgb(222, 236, 224);
 
         // Los números van a la derecha y con letra Consolas, como en una caja registradora
         foreach (DataGridViewColumn columna in new[] { colPrecio, colDisponible })
         {
             columna.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-            columna.DefaultCellStyle.Font = new Font("Consolas", 10F);
+            columna.DefaultCellStyle.Font = new Font("Consolas", 9.5F);
             columna.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
         }
-        colEstado.DefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+        colPrecio.DefaultCellStyle.Font = new Font("Consolas", 9.5F, FontStyle.Bold);
+        colPrecio.DefaultCellStyle.ForeColor = Tema.Acento;              // el dinero va en verde
+        colPrecio.DefaultCellStyle.SelectionForeColor = Tema.Acento;
+        colEstado.DefaultCellStyle.Font = new Font("Segoe UI Semibold", 9F);
     }
 
     // Llena la tabla con lo que coincide con la búsqueda, la categoría y la casilla de inactivos
@@ -123,7 +131,7 @@ public partial class FrmProductos : Form
                 p.Nombre,
                 p.Categoria.ObtenerEtiqueta(),
                 p.Tipo.ObtenerEtiqueta(),
-                "RD$ " + p.Precio.ToString("N2", culturaRD),
+                p.Precio.ToString("N2", culturaRD),
                 p.Disponible.ToString(),
                 p.Activo ? p.Estado : "Fuera del menú");
 
@@ -160,8 +168,10 @@ public partial class FrmProductos : Form
 
         if (!p.Activo)
         {
-            fila.DefaultCellStyle.ForeColor = Color.FromArgb(150, 145, 138);
-            estado.Style.ForeColor = Color.FromArgb(150, 145, 138);
+            Color apagado = Color.FromArgb(150, 145, 138);
+            fila.DefaultCellStyle.ForeColor = apagado;
+            estado.Style.ForeColor = apagado;
+            fila.Cells["colPrecio"].Style.ForeColor = apagado;   // fuera del menú: el precio también se apaga
         }
         else if (p.Agotado)
             estado.Style.ForeColor = Tema.Error;
@@ -182,8 +192,12 @@ public partial class FrmProductos : Form
             else if (p.QuedanPocas) porAgotarse++;
         }
 
-        lblResumen.Text = $"Mostrando {mostrados}  ·  {enMenu} en el menú  ·  " +
-                          $"{agotados} agotados  ·  {porAgotarse} por agotarse";
+        lblMostrando.Text = mostrados.ToString();
+        lblEnMenu.Text = enMenu.ToString();
+        lblAgotados.Text = agotados.ToString();
+        lblAgotados.ForeColor = agotados > 0 ? Tema.Error : Tema.Texto;
+        lblPorAgotarse.Text = porAgotarse.ToString();
+        lblPorAgotarse.ForeColor = porAgotarse > 0 ? Tema.Ambar : Tema.Texto;
     }
 
     // Cualquier cambio en la búsqueda, la categoría o la casilla vuelve a filtrar la tabla
@@ -213,7 +227,7 @@ public partial class FrmProductos : Form
         if (p is Combo combo)
         {
             // El combo se ve aquí, pero se cambia en su propia ventana (botón Editar combo)
-            lblFichaTitulo.Text = "Combo";
+            grpFicha.Text = "Combo";
             lblFichaAyuda.Text = $"Lleva: {combo.Contenido}";
             cboCategoria.SelectedIndex = -1;
             cboTipo.SelectedIndex = -1;
@@ -222,7 +236,7 @@ public partial class FrmProductos : Form
         }
         else
         {
-            lblFichaTitulo.Text = "Editar producto";
+            grpFicha.Text = "Editar producto";
             lblFichaAyuda.Text = "Cambie los datos y pulse Guardar.";
             cboCategoria.SelectedItem = p.Categoria;
             cboTipo.SelectedItem = p.Tipo;
@@ -250,7 +264,7 @@ public partial class FrmProductos : Form
     private void LimpiarFicha()
     {
         seleccionado = null;
-        lblFichaTitulo.Text = "Nuevo producto";
+        grpFicha.Text = "Nuevo producto";
         lblFichaAyuda.Text = "Complete los datos y pulse Guardar.";
 
         txtNombre.Clear();
@@ -380,7 +394,7 @@ public partial class FrmProductos : Form
         if (nombreConError) LimpiarMensaje();
     }
 
-    // Borde de 1 px de las cajas de texto (igual que en el login)
+    // Borde hundido de las cajas de texto (igual que en el login)
     private void pnlCampo_Paint(object? sender, PaintEventArgs e)
     {
         if (sender is Panel panel)
@@ -401,10 +415,10 @@ public partial class FrmProductos : Form
         pnlBuscar.Invalidate();
     }
 
-    // Línea fina que separa la ficha de la tabla
-    private void pnlFicha_Paint(object? sender, PaintEventArgs e)
+    // Los números del resumen se ven como campos hundidos (de solo lectura)
+    private void lblValor_Paint(object? sender, PaintEventArgs e)
     {
-        using Pen lapiz = new Pen(Tema.BordePanel, 1);
-        e.Graphics.DrawLine(lapiz, 0, 0, 0, pnlFicha.Height);
+        if (sender is Label etiqueta)
+            Tema.DibujarBordeCampo(etiqueta, e.Graphics, false);
     }
 }

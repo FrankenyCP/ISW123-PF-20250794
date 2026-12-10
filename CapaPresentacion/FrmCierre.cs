@@ -10,7 +10,7 @@ public partial class FrmCierre : Form
     private static readonly CultureInfo culturaRD = new CultureInfo("es-DO");
     private readonly GestorCierre gestor = new GestorCierre();
     private ReporteCierre? reporte = null;                 // el último reporte generado
-    private CancellationTokenSource? cancelacion = null;   // para detener el reporte con el botón Cancelar
+    private CancellationTokenSource? cancelacion = null;   // para detener el reporte (el botón Actualizar cambia a Detener)
     private bool listo = false;
 
     public FrmCierre()
@@ -28,25 +28,33 @@ public partial class FrmCierre : Form
         await GenerarAsync();
     }
 
-    private async void btnGenerar_Click(object? sender, EventArgs e)
+    // Un solo botón: si no se está generando, actualiza el reporte; si se está generando, lo detiene
+    private async void btnActualizar_Click(object? sender, EventArgs e)
     {
+        if (cancelacion != null)
+        {
+            // TODO: Cancelación - Pide detener el reporte; GestorCierre lo nota en la siguiente pausa
+            cancelacion.Cancel();
+            return;
+        }
         await GenerarAsync();
     }
 
-    // TODO: Llamadas asíncronas con progreso y cancelación - La barra avanza con cada paso y se puede cancelar
+    // TODO: Llamadas asíncronas con progreso y cancelación - El avance se muestra como texto y se puede detener
     private async Task GenerarAsync()
     {
         LimpiarReporte();
         cancelacion = new CancellationTokenSource();
-        btnGenerar.Enabled = false;
+        btnActualizar.Text = "Detener";
+        btnActualizar.BackColor = Tema.Error;     // rojo mientras se puede detener
+        btnActualizar.FlatAppearance.MouseOverBackColor = Color.FromArgb(160, 48, 48);
         dtpFecha.Enabled = false;
-        btnCancelar.Enabled = true;
 
         // Progress<T> ejecuta esto en la pantalla cada vez que GestorCierre avisa un avance
         var progreso = new Progress<AvanceCierre>(avance =>
         {
-            pnlBarra.Width = pnlBarraFondo.Width * avance.Porcentaje / 100;
             lblProgreso.Text = $"{avance.Paso}  {avance.Porcentaje} %";
+            lblProgreso.ForeColor = Tema.Texto;
         });
 
         try
@@ -56,13 +64,13 @@ public partial class FrmCierre : Form
         }
         catch (OperationCanceledException)
         {
-            pnlBarra.Width = 0;
-            lblProgreso.Text = "Reporte cancelado. Pulse Generar reporte para intentarlo otra vez.";
+            lblProgreso.Text = "Reporte detenido. Pulse Actualizar para generarlo otra vez.";
+            lblProgreso.ForeColor = Tema.Ambar;
         }
         catch (ErrorConexionException ex)
         {
-            pnlBarra.Width = 0;
             lblProgreso.Text = "No se pudo generar el reporte.";
+            lblProgreso.ForeColor = Tema.Error;
             MessageBox.Show(this, $"{ex.Message}\n\nRevise que SQL Server esté encendido.",
                 "Cierre del día", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
@@ -70,36 +78,33 @@ public partial class FrmCierre : Form
         {
             cancelacion.Dispose();
             cancelacion = null;
-            btnGenerar.Enabled = true;
+            btnActualizar.Text = "Actualizar";
+            btnActualizar.BackColor = Tema.Acento;
+            btnActualizar.FlatAppearance.MouseOverBackColor = Color.FromArgb(0, 120, 0);
             dtpFecha.Enabled = true;
-            btnCancelar.Enabled = false;
         }
-    }
-
-    // Pide detener el reporte; GestorCierre lo nota en la siguiente pausa y lanza OperationCanceledException
-    private void btnCancelar_Click(object? sender, EventArgs e)
-    {
-        cancelacion?.Cancel();
     }
 
     private void MostrarReporte(ReporteCierre r)
     {
-        lblTotal.Text = "RD$ " + r.TotalVendido.ToString("N2", culturaRD);
-        lblPedidos.Text = $"Pedidos cobrados: {r.PedidosCobrados}";
-        lblCancelados.Text = $"Cancelados: {r.Cancelados}";
-        lblPorEntregar.Text = $"Cobrados sin entregar: {r.PorEntregar}";
+        // Los montos van sin "RD$": la etiqueta de cada campo ya lo dice
+        lblTotal.Text = r.TotalVendido.ToString("N2", culturaRD);
+        lblPedidos.Text = r.PedidosCobrados.ToString();
+        lblCancelados.Text = r.Cancelados.ToString();
+        lblPorEntregar.Text = r.PorEntregar.ToString();
         lblPorEntregar.ForeColor = r.PorEntregar > 0 ? Tema.Ambar : Tema.Texto;
-        lblDescuentos.Text = "Descuentos dados: RD$ " + r.Descuentos.ToString("N2", culturaRD);
+        lblDescuentos.Text = r.Descuentos.ToString("N2", culturaRD);
 
         // Cuadre de cajas: la suma de sobrantes y faltantes de los cierres de turno
         if (r.Cuadres.Count == 0)
         {
-            lblCajas.Text = "Cuadre de cajas: ningún turno cerrado";
+            lblCajas.Text = "Ningún turno cerrado todavía.";
             lblCajas.ForeColor = Tema.Ambar;
         }
         else
         {
-            lblCajas.Text = $"Cuadre de cajas ({r.Cuadres.Count} turnos): {GestorCuadre.DescribirDiferencia(r.DiferenciaCajas).ToLower()}";
+            string diferencia = GestorCuadre.DescribirDiferencia(r.DiferenciaCajas);   // "Faltante de RD$ 50.00"
+            lblCajas.Text = $"{r.Cuadres.Count} turno(s) cerrado(s): {char.ToLower(diferencia[0])}{diferencia[1..]}.";
             lblCajas.ForeColor = r.DiferenciaCajas == 0 ? Tema.Oliva : r.DiferenciaCajas > 0 ? Tema.Ambar : Tema.Error;
         }
         if (r.CajerosSinCuadre.Count > 0)
@@ -125,15 +130,14 @@ public partial class FrmCierre : Form
     private void LimpiarReporte()
     {
         reporte = null;
-        pnlBarra.Width = 0;
         txtReporte.Clear();
-        lblTotal.Text = "RD$ 0.00";
-        lblPedidos.Text = "Pedidos cobrados: —";
-        lblCancelados.Text = "Cancelados: —";
-        lblPorEntregar.Text = "Cobrados sin entregar: —";
+        lblTotal.Text = "0.00";
+        lblPedidos.Text = "—";
+        lblCancelados.Text = "—";
+        lblPorEntregar.Text = "—";
         lblPorEntregar.ForeColor = Tema.Texto;
-        lblDescuentos.Text = "Descuentos dados: —";
-        lblCajas.Text = "Cuadre de cajas: —";
+        lblDescuentos.Text = "—";
+        lblCajas.Text = "—";
         lblCajas.ForeColor = Tema.Texto;
         lblEstadoCierre.Text = string.Empty;
         lblMensaje.Text = string.Empty;
@@ -146,7 +150,8 @@ public partial class FrmCierre : Form
     {
         if (!listo) return;
         LimpiarReporte();
-        lblProgreso.Text = "Pulse Generar reporte para ver este día.";
+        lblProgreso.Text = "Pulse Actualizar para ver este día.";
+        lblProgreso.ForeColor = Tema.Texto;
     }
 
     private void btnImprimir_Click(object? sender, EventArgs e)
@@ -186,9 +191,10 @@ public partial class FrmCierre : Form
         }
     }
 
-    private void pnlAcciones_Paint(object? sender, PaintEventArgs e)
+    // Los números del resumen se ven como campos hundidos (de solo lectura)
+    private void lblValor_Paint(object? sender, PaintEventArgs e)
     {
-        using Pen lapiz = new Pen(Tema.BordePanel, 1);
-        e.Graphics.DrawLine(lapiz, 0, 0, pnlAcciones.Width, 0);
+        if (sender is Label etiqueta)
+            Tema.DibujarBordeCampo(etiqueta, e.Graphics, false);
     }
 }
