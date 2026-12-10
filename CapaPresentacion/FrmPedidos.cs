@@ -199,9 +199,12 @@ public partial class FrmPedidos : Form
         }
         else
         {
-            string devuelta = p.MontoRecibido.HasValue
-                ? $" · recibió RD$ {p.MontoRecibido.Value.ToString("N2", culturaRD)}, devuelta RD$ {(p.MontoRecibido.Value - p.Total).ToString("N2", culturaRD)}"
-                : "";
+            string devuelta = "";
+            if (p.MontoRecibido.HasValue)
+            {
+                decimal recibido = p.MontoRecibido.Value;
+                devuelta = $" · recibió RD$ {recibido.ToString("N2", culturaRD)}, devuelta RD$ {(recibido - p.Total).ToString("N2", culturaRD)}";
+            }
             lblDetalle.Text = $"Pedido N.º {p.IdPedido:D6} · {p.Estado.ToString().ToLower()}{devuelta}";
             lblDetalle.ForeColor = Tema.Texto;
         }

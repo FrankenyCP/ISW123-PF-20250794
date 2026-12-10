@@ -104,7 +104,7 @@
             // 
             // dtpFecha
             // 
-            dtpFecha.CustomFormat = "dddd d 'de' MMMM yyyy";
+            dtpFecha.CustomFormat = "ddd d 'de' MMM yyyy";
             dtpFecha.Font = new Font("Segoe UI", 9F);
             dtpFecha.Format = DateTimePickerFormat.Custom;
             dtpFecha.Location = new Point(66, 25);

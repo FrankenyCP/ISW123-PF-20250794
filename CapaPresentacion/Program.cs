@@ -37,7 +37,9 @@ internal static class Program
     private static void ErrorEnPantalla(object sender, ThreadExceptionEventArgs e)
     {
         string? archivo = RegistroErrores.Anotar(e.Exception);
-        string dondeQuedo = archivo != null ? $"\n\nQuedó anotado en la carpeta Errores ({archivo})." : "";
+        string dondeQuedo = "";
+        if (archivo != null)
+            dondeQuedo = $"\n\nQuedó anotado en la carpeta Errores ({archivo}).";
 
         MessageBox.Show($"Ocurrió un error inesperado:\n{e.Exception.Message}{dondeQuedo}\n\nPuede seguir trabajando.",
             "Error inesperado", MessageBoxButtons.OK, MessageBoxIcon.Error);

@@ -22,9 +22,11 @@ public partial class FrmCuadre : Form
         try
         {
             turno = await gestor.ObtenerTurnoActualAsync();
-            string desde = turno.Desde == DateTime.Today
-                ? "desde que empezó el día"
-                : "desde las " + turno.Desde.ToString("hh:mm tt", culturaRD);
+            string desde;
+            if (turno.Desde == DateTime.Today)
+                desde = "desde que empezó el día";
+            else
+                desde = "desde las " + turno.Desde.ToString("hh:mm tt", culturaRD);
             lblTurno.Text = $"Pedidos cobrados {desde}: {turno.Pedidos}";
             lblSistema.Text = turno.TotalSistema.ToString("N2", culturaRD);
             ActualizarDiferencia();

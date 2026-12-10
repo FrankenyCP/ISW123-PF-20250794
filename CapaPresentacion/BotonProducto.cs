@@ -53,9 +53,13 @@ internal class BotonProducto : Button
         Rectangle area = ClientRectangle;
 
         // Fondo
-        Color fondo = !Enabled ? Color.FromArgb(240, 238, 233)
-                    : mouseEncima ? Color.FromArgb(240, 247, 241)
-                    : Color.White;
+        Color fondo;
+        if (!Enabled)
+            fondo = Color.FromArgb(240, 238, 233);   // gris: no se puede tocar
+        else if (mouseEncima)
+            fondo = Color.FromArgb(240, 247, 241);   // verde muy suave con el mouse encima
+        else
+            fondo = Color.White;
         using (SolidBrush brocha = new SolidBrush(fondo))
             g.FillRectangle(brocha, area);
 
@@ -116,9 +120,13 @@ internal class BotonProducto : Button
         if (Producto is Combo c && c.Ahorro > 0 && Enabled)
             quedan += $"  ·  ahorra RD$ {c.Ahorro.ToString("N0", culturaRD)}";
 
-        Color colorQuedan = Producto.Agotado ? Tema.Error
-                          : Producto.QuedanPocas ? Tema.Ambar
-                          : suave;
+        Color colorQuedan;
+        if (Producto.Agotado)
+            colorQuedan = Tema.Error;
+        else if (Producto.QuedanPocas)
+            colorQuedan = Tema.Ambar;
+        else
+            colorQuedan = suave;
         TextRenderer.DrawText(g, quedan, letraQuedan, new Point(x, yQuedan), colorQuedan, TextFormatFlags.NoPadding);
     }
 }

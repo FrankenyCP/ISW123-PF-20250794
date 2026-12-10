@@ -287,10 +287,12 @@ public partial class FrmCaja : Form
     {
         if (e.ListItem is TipoCliente tipo)
         {
+            // Texto corto para que quepa en la lista: "Estudiante (10 % desc.)"
             decimal descuento = Pedido.DescuentoPara(tipo);
-            e.Value = descuento > 0
-                ? $"{tipo.ObtenerEtiqueta()} ({descuento.ToString("P0", culturaRD)} de descuento)"
-                : $"{tipo.ObtenerEtiqueta()} (sin descuento)";
+            if (descuento > 0)
+                e.Value = $"{tipo.ObtenerEtiqueta()} ({descuento.ToString("P0", culturaRD)} desc.)";
+            else
+                e.Value = $"{tipo.ObtenerEtiqueta()} (sin desc.)";
         }
     }
 
@@ -306,6 +308,7 @@ public partial class FrmCaja : Form
 
     private void txtRecibido_TextChanged(object? sender, EventArgs e)
     {
+        LimpiarMensaje();   // si cambió el monto, el aviso anterior ("no alcanza") ya no aplica
         ActualizarTotales();
     }
 
@@ -346,9 +349,11 @@ public partial class FrmCaja : Form
         // Los montos van sin "RD$": el título del grupo ya dice "Cobro (RD$)"
         lblSubtotal.Text = pedido.Subtotal.ToString("N2", culturaRD);
 
-        lblDescuentoT.Text = pedido.PorcentajeDescuento > 0
-            ? $"Descuento {pedido.Cliente.ObtenerEtiqueta().ToLower()} ({pedido.PorcentajeDescuento.ToString("P0", culturaRD)}):"
-            : "Descuento:";
+        // El tipo de cliente ya se ve en la lista; aquí solo va el porcentaje
+        if (pedido.PorcentajeDescuento > 0)
+            lblDescuentoT.Text = $"Descuento ({pedido.PorcentajeDescuento.ToString("P0", culturaRD)}):";
+        else
+            lblDescuentoT.Text = "Descuento:";
         lblDescuento.Text = "- " + pedido.Descuento.ToString("N2", culturaRD);
 
         lblTotal.Text = pedido.Total.ToString("N2", culturaRD);

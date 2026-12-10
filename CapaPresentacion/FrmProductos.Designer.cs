@@ -173,9 +173,9 @@
             // 
             lblCategoriaT.Font = new Font("Segoe UI", 9F);
             lblCategoriaT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblCategoriaT.Location = new Point(296, 26);
+            lblCategoriaT.Location = new Point(292, 26);
             lblCategoriaT.Name = "lblCategoriaT";
-            lblCategoriaT.Size = new Size(72, 26);
+            lblCategoriaT.Size = new Size(88, 26);
             lblCategoriaT.TabIndex = 0;
             lblCategoriaT.Text = "Categoría:";
             lblCategoriaT.TextAlign = ContentAlignment.MiddleLeft;
@@ -187,9 +187,9 @@
             cboFiltroCategoria.Font = new Font("Segoe UI", 9F);
             cboFiltroCategoria.ForeColor = Color.FromArgb(30, 28, 26);
             cboFiltroCategoria.FormattingEnabled = true;
-            cboFiltroCategoria.Location = new Point(370, 25);
+            cboFiltroCategoria.Location = new Point(382, 25);
             cboFiltroCategoria.Name = "cboFiltroCategoria";
-            cboFiltroCategoria.Size = new Size(170, 28);
+            cboFiltroCategoria.Size = new Size(164, 28);
             cboFiltroCategoria.TabIndex = 1;
             cboFiltroCategoria.Format += Combo_Format;
             cboFiltroCategoria.SelectedIndexChanged += Filtros_Cambiaron;
@@ -200,7 +200,7 @@
             chkInactivos.Cursor = Cursors.Hand;
             chkInactivos.Font = new Font("Segoe UI", 9F);
             chkInactivos.ForeColor = Color.FromArgb(30, 28, 26);
-            chkInactivos.Location = new Point(554, 28);
+            chkInactivos.Location = new Point(556, 28);
             chkInactivos.Name = "chkInactivos";
             chkInactivos.Size = new Size(166, 24);
             chkInactivos.TabIndex = 2;
@@ -326,7 +326,7 @@
             lblMostrandoT.ForeColor = Color.FromArgb(30, 28, 26);
             lblMostrandoT.Location = new Point(12, 27);
             lblMostrandoT.Name = "lblMostrandoT";
-            lblMostrandoT.Size = new Size(78, 26);
+            lblMostrandoT.Size = new Size(100, 26);
             lblMostrandoT.TabIndex = 0;
             lblMostrandoT.Text = "Mostrando:";
             lblMostrandoT.TextAlign = ContentAlignment.MiddleLeft;
@@ -338,7 +338,7 @@
             lblMostrando.Paint += lblValor_Paint;
             lblMostrando.Font = new Font("Consolas", 10.5F, FontStyle.Bold);
             lblMostrando.ForeColor = Color.FromArgb(30, 28, 26);
-            lblMostrando.Location = new Point(92, 24);
+            lblMostrando.Location = new Point(114, 24);
             lblMostrando.Name = "lblMostrando";
             lblMostrando.Size = new Size(56, 30);
             lblMostrando.TabIndex = 0;
@@ -349,9 +349,9 @@
             // 
             lblEnMenuT.Font = new Font("Segoe UI", 9F);
             lblEnMenuT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblEnMenuT.Location = new Point(168, 27);
+            lblEnMenuT.Location = new Point(186, 27);
             lblEnMenuT.Name = "lblEnMenuT";
-            lblEnMenuT.Size = new Size(80, 26);
+            lblEnMenuT.Size = new Size(104, 26);
             lblEnMenuT.TabIndex = 0;
             lblEnMenuT.Text = "En el menú:";
             lblEnMenuT.TextAlign = ContentAlignment.MiddleLeft;
@@ -363,7 +363,7 @@
             lblEnMenu.Paint += lblValor_Paint;
             lblEnMenu.Font = new Font("Consolas", 10.5F, FontStyle.Bold);
             lblEnMenu.ForeColor = Color.FromArgb(30, 28, 26);
-            lblEnMenu.Location = new Point(250, 24);
+            lblEnMenu.Location = new Point(292, 24);
             lblEnMenu.Name = "lblEnMenu";
             lblEnMenu.Size = new Size(56, 30);
             lblEnMenu.TabIndex = 0;
@@ -374,9 +374,9 @@
             // 
             lblAgotadosT.Font = new Font("Segoe UI", 9F);
             lblAgotadosT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblAgotadosT.Location = new Point(326, 27);
+            lblAgotadosT.Location = new Point(364, 27);
             lblAgotadosT.Name = "lblAgotadosT";
-            lblAgotadosT.Size = new Size(72, 26);
+            lblAgotadosT.Size = new Size(92, 26);
             lblAgotadosT.TabIndex = 0;
             lblAgotadosT.Text = "Agotados:";
             lblAgotadosT.TextAlign = ContentAlignment.MiddleLeft;
@@ -388,7 +388,7 @@
             lblAgotados.Paint += lblValor_Paint;
             lblAgotados.Font = new Font("Consolas", 10.5F, FontStyle.Bold);
             lblAgotados.ForeColor = Color.FromArgb(30, 28, 26);
-            lblAgotados.Location = new Point(400, 24);
+            lblAgotados.Location = new Point(458, 24);
             lblAgotados.Name = "lblAgotados";
             lblAgotados.Size = new Size(56, 30);
             lblAgotados.TabIndex = 0;
@@ -399,9 +399,9 @@
             // 
             lblPorAgotarseT.Font = new Font("Segoe UI", 9F);
             lblPorAgotarseT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblPorAgotarseT.Location = new Point(476, 27);
+            lblPorAgotarseT.Location = new Point(530, 27);
             lblPorAgotarseT.Name = "lblPorAgotarseT";
-            lblPorAgotarseT.Size = new Size(98, 26);
+            lblPorAgotarseT.Size = new Size(110, 26);
             lblPorAgotarseT.TabIndex = 0;
             lblPorAgotarseT.Text = "Por agotarse:";
             lblPorAgotarseT.TextAlign = ContentAlignment.MiddleLeft;
@@ -413,7 +413,7 @@
             lblPorAgotarse.Paint += lblValor_Paint;
             lblPorAgotarse.Font = new Font("Consolas", 10.5F, FontStyle.Bold);
             lblPorAgotarse.ForeColor = Color.FromArgb(30, 28, 26);
-            lblPorAgotarse.Location = new Point(576, 24);
+            lblPorAgotarse.Location = new Point(642, 24);
             lblPorAgotarse.Name = "lblPorAgotarse";
             lblPorAgotarse.Size = new Size(56, 30);
             lblPorAgotarse.TabIndex = 0;

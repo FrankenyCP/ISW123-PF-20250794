@@ -172,9 +172,10 @@ public partial class FrmUsuarios : Form
     {
         seleccionado = u;
         grpFicha.Text = "Editar usuario";
-        lblFichaAyuda.Text = u.IdUsuario == Sesion.IdUsuario
-            ? "Para cambiar su propia contraseña, escriba una nueva. Vacía = no se cambia."
-            : "Si le pone una contraseña nueva, será temporal: tendrá que cambiarla al entrar.";
+        if (u.IdUsuario == Sesion.IdUsuario)
+            lblFichaAyuda.Text = "Deje la contraseña vacía para no cambiarla.";
+        else
+            lblFichaAyuda.Text = "Una contraseña nueva será temporal.";
         txtNombre.Text = u.NombreCompleto;
         txtUsuario.Text = u.NombreUsuario;
         cboRol.SelectedItem = u.Rol;
@@ -191,7 +192,7 @@ public partial class FrmUsuarios : Form
     {
         seleccionado = null;
         grpFicha.Text = "Nuevo usuario";
-        lblFichaAyuda.Text = "La contraseña es obligatoria y temporal: el usuario la cambiará al entrar por primera vez.";
+        lblFichaAyuda.Text = "Contraseña temporal: la cambiará al entrar.";
         txtNombre.Clear();
         txtUsuario.Clear();
         cboRol.SelectedItem = RolUsuario.Cajero;
@@ -284,12 +285,19 @@ public partial class FrmUsuarios : Form
         else
             lblMensaje.ForeColor = Tema.Oliva;
 
-        campoConError = !esError ? null
-            : mensaje.Contains("nombre completo", StringComparison.OrdinalIgnoreCase) ? pnlNombre
-            : mensaje.Contains("confirmación", StringComparison.OrdinalIgnoreCase) ? pnlConfirmar
-            : mensaje.Contains("contraseña", StringComparison.OrdinalIgnoreCase) ? pnlContrasena
-            : mensaje.Contains("usuario", StringComparison.OrdinalIgnoreCase) ? pnlUsuario
-            : null;
+        // Se marca en rojo el campo del que habla el mensaje de error
+        campoConError = null;
+        if (esError)
+        {
+            if (mensaje.Contains("nombre completo", StringComparison.OrdinalIgnoreCase))
+                campoConError = pnlNombre;
+            else if (mensaje.Contains("confirmación", StringComparison.OrdinalIgnoreCase))
+                campoConError = pnlConfirmar;
+            else if (mensaje.Contains("contraseña", StringComparison.OrdinalIgnoreCase))
+                campoConError = pnlContrasena;
+            else if (mensaje.Contains("usuario", StringComparison.OrdinalIgnoreCase))
+                campoConError = pnlUsuario;
+        }
         RepintarCampos();
     }
 

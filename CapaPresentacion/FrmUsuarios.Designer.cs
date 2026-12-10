@@ -276,7 +276,7 @@
             lblActivosT.ForeColor = Color.FromArgb(30, 28, 26);
             lblActivosT.Location = new Point(12, 27);
             lblActivosT.Name = "lblActivosT";
-            lblActivosT.Size = new Size(60, 26);
+            lblActivosT.Size = new Size(76, 26);
             lblActivosT.TabIndex = 0;
             lblActivosT.Text = "Activos:";
             lblActivosT.TextAlign = ContentAlignment.MiddleLeft;
@@ -288,7 +288,7 @@
             lblActivos.Paint += lblValor_Paint;
             lblActivos.Font = new Font("Consolas", 10.5F, FontStyle.Bold);
             lblActivos.ForeColor = Color.FromArgb(30, 28, 26);
-            lblActivos.Location = new Point(74, 24);
+            lblActivos.Location = new Point(90, 24);
             lblActivos.Name = "lblActivos";
             lblActivos.Size = new Size(56, 30);
             lblActivos.TabIndex = 0;
@@ -299,9 +299,9 @@
             // 
             lblAdminsT.Font = new Font("Segoe UI", 9F);
             lblAdminsT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblAdminsT.Location = new Point(150, 27);
+            lblAdminsT.Location = new Point(166, 27);
             lblAdminsT.Name = "lblAdminsT";
-            lblAdminsT.Size = new Size(112, 26);
+            lblAdminsT.Size = new Size(128, 26);
             lblAdminsT.TabIndex = 0;
             lblAdminsT.Text = "Administradores:";
             lblAdminsT.TextAlign = ContentAlignment.MiddleLeft;
@@ -313,7 +313,7 @@
             lblAdmins.Paint += lblValor_Paint;
             lblAdmins.Font = new Font("Consolas", 10.5F, FontStyle.Bold);
             lblAdmins.ForeColor = Color.FromArgb(30, 28, 26);
-            lblAdmins.Location = new Point(264, 24);
+            lblAdmins.Location = new Point(296, 24);
             lblAdmins.Name = "lblAdmins";
             lblAdmins.Size = new Size(56, 30);
             lblAdmins.TabIndex = 0;
@@ -324,9 +324,9 @@
             // 
             lblDesactivadosT.Font = new Font("Segoe UI", 9F);
             lblDesactivadosT.ForeColor = Color.FromArgb(30, 28, 26);
-            lblDesactivadosT.Location = new Point(340, 27);
+            lblDesactivadosT.Location = new Point(372, 27);
             lblDesactivadosT.Name = "lblDesactivadosT";
-            lblDesactivadosT.Size = new Size(94, 26);
+            lblDesactivadosT.Size = new Size(110, 26);
             lblDesactivadosT.TabIndex = 0;
             lblDesactivadosT.Text = "Desactivados:";
             lblDesactivadosT.TextAlign = ContentAlignment.MiddleLeft;
@@ -338,7 +338,7 @@
             lblDesactivados.Paint += lblValor_Paint;
             lblDesactivados.Font = new Font("Consolas", 10.5F, FontStyle.Bold);
             lblDesactivados.ForeColor = Color.FromArgb(30, 28, 26);
-            lblDesactivados.Location = new Point(436, 24);
+            lblDesactivados.Location = new Point(484, 24);
             lblDesactivados.Name = "lblDesactivados";
             lblDesactivados.Size = new Size(56, 30);
             lblDesactivados.TabIndex = 0;
